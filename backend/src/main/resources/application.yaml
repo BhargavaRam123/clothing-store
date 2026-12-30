@@ -16,6 +16,10 @@ spring:
   session:
     jdbc:
       initialize-schema: never # Flyway owns this schema too.
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
   threads:
     virtual:
       enabled: true
@@ -54,3 +58,6 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+
+# Image storage has no defaults either. Set STORE_IMAGES_BUCKET and STORE_IMAGES_REGION, plus
+# STORE_IMAGES_ENDPOINT, STORE_IMAGES_ACCESS_KEY and STORE_IMAGES_SECRET_KEY when not using an AWS role.

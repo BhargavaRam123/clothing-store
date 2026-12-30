@@ -7,7 +7,7 @@ Angular storefront and admin area, Spring Boot API, PostgreSQL. Payments through
 Needs Java 21, Node 26 and Docker Desktop.
 
 ```sh
-docker compose up -d db                                          # database
+docker compose up -d                                             # database and image storage
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # API on :8080
 cd frontend && npm ci && npm start                               # site on :4200
 ```
@@ -29,5 +29,6 @@ docker compose --profile app run --rm --build -e STORE_SETUP_ADMIN_EMAIL -e STOR
 
 - Backend: `./mvnw verify` (format, unit tests, Postgres tests, 80% coverage). Fix formatting with `./mvnw spotless:apply`.
 - Frontend: `npm run format:check`, `npm run lint`, `npm test`, `npm run build`. Fix formatting with `npm run format`.
+- Browser: `npm run e2e` from `frontend`, in Git Bash. It uses a separate, temporary database, but stop your local copy first because the ports are the same. Run `npx playwright install chromium` once beforehand.
 
 CI runs the same commands on every pull request. Design notes are in [docs](docs/).

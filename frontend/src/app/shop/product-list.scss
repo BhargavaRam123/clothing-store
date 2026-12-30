@@ -1,0 +1,47 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  max-width: none;
+
+  label {
+    display: grid;
+    gap: 0.25rem;
+  }
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: grid;
+    gap: 0.25rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: #f2f2f2;
+  }
+}
+
+.name {
+  font-weight: 600;
+}
+
+.sold-out {
+  color: #666;
+}
+
+.pages {
+  display: flex;
+  gap: 1rem;
+}

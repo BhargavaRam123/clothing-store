@@ -13,6 +13,14 @@ server:
         name: session
         secure: false
 
+store:
+  images:
+    endpoint: http://localhost:9090
+    region: ap-south-1
+    bucket: product-images
+    access-key: local
+    secret-key: local-only
+
 springdoc:
   api-docs:
     enabled: true

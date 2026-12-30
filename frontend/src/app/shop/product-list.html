@@ -1,0 +1,83 @@
+<h1>Clothes</h1>
+
+<form class="filters" role="search" [formGroup]="form" (ngSubmit)="search()">
+  <label>Search <input type="search" formControlName="q" maxlength="100" /></label>
+  <label
+    >Category
+    <select formControlName="category">
+      <option value="">All</option>
+      @for (category of categories | keyvalue; track category.key) {
+        <option [value]="category.key">{{ category.value }}</option>
+      }
+    </select>
+  </label>
+  <label
+    >Size
+    <select formControlName="size">
+      <option value="">All</option>
+      @for (size of filters().sizes; track size) {
+        <option [value]="size">{{ size }}</option>
+      }
+    </select>
+  </label>
+  <label
+    >Colour
+    <select formControlName="colour">
+      <option value="">All</option>
+      @for (colour of filters().colours; track colour) {
+        <option [value]="colour">{{ colour }}</option>
+      }
+    </select>
+  </label>
+  <button type="submit">Show</button>
+</form>
+
+<div aria-live="polite">
+  @if (state().loading) {
+    <p>Loading clothes…</p>
+  } @else if (state().failed) {
+    <p class="error">We couldn't load the clothes. Please try again in a few minutes.</p>
+  } @else if (state().result; as result) {
+    <p>
+      @switch (result.totalItems) {
+        @case (0) {
+          No clothes match. Try removing a filter.
+        }
+        @case (1) {
+          1 item
+        }
+        @default {
+          {{ result.totalItems }} items
+        }
+      }
+    </p>
+    <ul class="products">
+      @for (product of result.items; track product.slug) {
+        <li>
+          <a [routerLink]="['/products', product.slug]">
+            @if (product.imageUrl) {
+              <img [src]="product.imageUrl" [alt]="product.imageAlt" loading="lazy" />
+            }
+            <span class="name">{{ product.name }}</span>
+            <span>{{ product.pricePaise | rupees }}</span>
+            @if (!product.inStock) {
+              <span class="sold-out">Sold out</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+    <nav class="pages" aria-label="Pages">
+      @if (result.page > 0) {
+        <a [routerLink]="[]" [queryParams]="{ page: result.page - 1 }" queryParamsHandling="merge"
+          >Previous</a
+        >
+      }
+      @if (hasNext(result)) {
+        <a [routerLink]="[]" [queryParams]="{ page: result.page + 1 }" queryParamsHandling="merge"
+          >Next</a
+        >
+      }
+    </nav>
+  }
+</div>

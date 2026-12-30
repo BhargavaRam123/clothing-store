@@ -37,7 +37,8 @@ class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/api/health/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/session")
+                        .requestMatchers(
+                                HttpMethod.GET, "/api/v1/auth/session", "/api/v1/products/**", "/api/v1/images/*")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, REGISTER_PATH)
                         .permitAll()
