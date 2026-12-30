@@ -1,8 +1,26 @@
 import { provideHttpClient } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { routes } from './app.routes';
+import { AuthService } from './auth/auth.service';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideBrowserGlobalErrorListeners(), provideHttpClient(), provideRouter(routes)],
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    // Angular copies the XSRF-TOKEN cookie into a header, which the API requires for changes.
+    provideHttpClient(),
+    provideRouter(routes),
+    // Find out who is signed in before the first page shows; if the API is down, carry on signed out.
+    provideAppInitializer(() =>
+      inject(AuthService)
+        .refresh()
+        .pipe(catchError(() => of(null))),
+    ),
+  ],
 };

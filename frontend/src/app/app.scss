@@ -1,12 +1,23 @@
 header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
   padding: 1rem 1.5rem;
   border-bottom: 1px solid #ddd;
+}
 
-  a {
-    color: inherit;
-    font-weight: 600;
-    text-decoration: none;
-  }
+nav {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.brand {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 main {

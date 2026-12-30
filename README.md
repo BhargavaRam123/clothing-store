@@ -15,6 +15,16 @@ cd frontend && npm ci && npm start                               # site on :4200
 In PowerShell, use `.\mvnw.cmd` and put quotes around `"-Dspring-boot.run.profiles=local"`.
 API docs, local profile only: http://localhost:8080/swagger-ui.html
 
+## Create the first admin
+
+This works once, then refuses to run again. From Git Bash, with the database running:
+
+```sh
+export STORE_SETUP_ADMIN_EMAIL=you@example.com
+read -rs STORE_SETUP_ADMIN_PASSWORD && export STORE_SETUP_ADMIN_PASSWORD   # typed, not saved in history
+docker compose --profile app run --rm --build -e STORE_SETUP_ADMIN_EMAIL -e STORE_SETUP_ADMIN_PASSWORD backend
+```
+
 ## Check it
 
 - Backend: `./mvnw verify` (format, unit tests, Postgres tests, 80% coverage). Fix formatting with `./mvnw spotless:apply`.

@@ -1,31 +1,73 @@
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { NEVER } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
+import { AuthService, User } from './auth/auth.service';
 import { HealthService } from './core/health.service';
 
+const customer: User = { fullName: 'Asha Rao', email: 'asha@example.com', role: 'CUSTOMER' };
+const admin: User = { ...customer, role: 'ADMIN' };
+
 describe('App', () => {
+  const user = signal<User | null>(null);
+  const logout = vi.fn(() => of(null));
+
   beforeEach(() => {
+    user.set(null);
+    logout.mockClear();
+    const auth = { user, isAdmin: computed(() => user()?.role === 'ADMIN'), logout };
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
         { provide: HealthService, useValue: { isUp: () => NEVER } },
+        { provide: AuthService, useValue: auth },
       ],
     });
   });
 
-  it('links the store name to the home page', async () => {
+  async function header(signedIn: User | null): Promise<HTMLElement> {
+    user.set(signedIn);
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const link = (fixture.nativeElement as HTMLElement).querySelector('header a');
-    expect(link?.textContent).toBe('Clothing Store');
-    expect(link?.getAttribute('href')).toBe('/');
+    return (fixture.nativeElement as HTMLElement).querySelector('header')!;
+  }
+
+  it('offers login and signup to visitors', async () => {
+    const text = (await header(null)).textContent;
+    expect(text).toContain('Log in');
+    expect(text).toContain('Create account');
+    expect(text).not.toContain('Admin');
   });
 
-  it.each(['/', '/no-such-page'])('shows the home page for %s', async (url) => {
-    const harness = await RouterTestingHarness.create(url);
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('New clothes');
+  it('greets a customer without showing the admin link', async () => {
+    const text = (await header(customer)).textContent;
+    expect(text).toContain('Hi, Asha Rao');
+    expect(text).not.toContain('Admin');
+  });
+
+  it('shows the admin link to admins', async () => {
+    expect((await header(admin)).textContent).toContain('Admin');
+  });
+
+  it('logs out', async () => {
+    (await header(customer)).querySelector('button')!.click();
+    expect(logout).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['/', null, '/'],
+    ['/no-such-page', null, '/'],
+    ['/login', null, '/login'],
+    ['/register', null, '/register'],
+    ['/admin', null, '/login'],
+    ['/admin', customer, '/'],
+    ['/admin', admin, '/admin'],
+  ])('opening %s as %o ends at %s', async (url, signedIn, expected) => {
+    user.set(signedIn);
+    await RouterTestingHarness.create(url);
+    expect(TestBed.inject(Router).url).toBe(expected);
   });
 });

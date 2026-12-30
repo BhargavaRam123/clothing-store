@@ -1,5 +1,17 @@
 <header>
-  <a routerLink="/">Clothing Store</a>
+  <a class="brand" routerLink="/">Clothing Store</a>
+  <nav aria-label="Account">
+    @if (auth.user(); as user) {
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin">Admin</a>
+      }
+      <span>Hi, {{ user.fullName }}</span>
+      <button type="button" (click)="logout()">Log out</button>
+    } @else {
+      <a routerLink="/login">Log in</a>
+      <a routerLink="/register">Create account</a>
+    }
+  </nav>
 </header>
 <main>
   <router-outlet />

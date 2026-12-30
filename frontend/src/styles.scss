@@ -4,3 +4,23 @@ body {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
+
+form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 24rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+input,
+button {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
+
+.error {
+  color: #b00020;
+}
