@@ -1,0 +1,12 @@
+# Developer machine only. The database port is bound to localhost in compose.yaml.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/clothing_store}
+    username: ${DB_USERNAME:clothing_store}
+    password: ${DB_PASSWORD:local-only}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

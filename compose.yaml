@@ -1,0 +1,32 @@
+# Local development only. `docker compose up -d db` starts just the database;
+# `docker compose --profile app up --build` also runs the packaged backend.
+name: clothing-store
+services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: clothing_store
+      POSTGRES_USER: clothing_store
+      POSTGRES_PASSWORD: local-only
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clothing_store -d clothing_store"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  backend:
+    profiles: [app]
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_URL: jdbc:postgresql://db:5432/clothing_store
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  db-data:
