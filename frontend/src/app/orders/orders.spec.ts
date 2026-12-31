@@ -6,6 +6,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AdminOrderPage } from '../admin/admin-order';
 import { CartPage } from '../cart/cart-page';
+import { PaymentWindow } from '../payments/payment-window';
 import { Checkout } from './checkout';
 import { OrderList } from './order-list';
 import { OrderPage } from './order-page';
@@ -255,33 +256,128 @@ describe('Checkout', () => {
 
 describe('OrderPage', () => {
   const ORDER = '/api/v1/orders/CS-7K3M9QXB';
+  const PAYMENT = `${ORDER}/payment`;
+  const checkout = { scriptUrl: 'https://pay.example/checkout.js' };
+  const paymentWindow = { open: vi.fn() };
+
+  async function answerPage(status: string, state: string): Promise<void> {
+    http.expectOne({ method: 'GET', url: ORDER }).flush({ ...order, status });
+    http.expectOne({ method: 'GET', url: PAYMENT }).flush({ state });
+    await settle();
+  }
+
+  /** Lets the page's promises finish. */
+  async function settle(): Promise<void> {
+    await vi.advanceTimersByTimeAsync(1);
+    harness.fixture.detectChanges();
+  }
+
+  async function flush(method: string, address: string, body: object): Promise<unknown> {
+    const request = http.expectOne({ method, url: address });
+    request.flush(body);
+    await settle();
+    return request.request.body;
+  }
+
+  async function press(label: string): Promise<void> {
+    [...page().querySelectorAll('button')].find((b) => b.textContent.trim() === label)!.click();
+    await settle();
+  }
+
+  beforeEach(async () => {
+    TestBed.overrideProvider(PaymentWindow, { useValue: paymentWindow });
+    paymentWindow.open.mockReset();
+    await open('/orders/CS-7K3M9QXB');
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => vi.useRealTimers());
 
   it('shows the order and cancels it only after asking', async () => {
     const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    await open('/orders/CS-7K3M9QXB');
-    await answer('GET', ORDER, order);
+    await answerPage('AWAITING_PAYMENT', 'UNPAID');
     expect(text()).toContain('Awaiting payment');
     expect(text()).toContain('Linen Shirt, Blue, One size');
     expect(text()).toContain('Near the park');
-    await click('Cancel order');
+    await press('Cancel order');
     http.expectNone(`${ORDER}/cancel`);
 
     ask.mockReturnValue(true);
-    await click('Cancel order');
-    await answer('POST', `${ORDER}/cancel`, { ...order, status: 'CANCELLED' });
+    await press('Cancel order');
+    await flush('POST', `${ORDER}/cancel`, { ...order, status: 'CANCELLED' });
     expect(text()).toContain('Cancelled');
     expect(text()).not.toContain('Cancel order');
   });
 
-  it('explains an expired order', async () => {
-    await open('/orders/CS-7K3M9QXB');
-    await answer('GET', ORDER, { ...order, status: 'EXPIRED' });
-    expect(text()).toContain('not paid in time');
+  it('pays, waits for the bank and shows the order as paid', async () => {
+    paymentWindow.open.mockResolvedValue({ paymentId: 'pay_1', signature: 'abc' });
+    await answerPage('AWAITING_PAYMENT', 'UNPAID');
+    await press('Pay ₹2,998');
+    await flush('POST', PAYMENT, checkout);
+    expect(paymentWindow.open).toHaveBeenCalledWith(checkout);
+    expect(await flush('POST', `${PAYMENT}/confirm`, { state: 'UNPAID' })).toEqual({
+      paymentId: 'pay_1',
+      signature: 'abc',
+    });
+    await flush('GET', PAYMENT, { state: 'UNPAID' });
+    expect(text()).toContain('Checking your payment');
+    await vi.advanceTimersByTimeAsync(2000);
+    await flush('GET', PAYMENT, { state: 'PAID' });
+    await answerPage('PAID', 'PAID');
+    expect(text()).toContain('Paid');
+    expect(text()).not.toContain('Checking your payment');
+    expect(text()).not.toContain('Pay ₹');
+  });
+
+  it('asks people not to pay twice when the bank is slow', async () => {
+    paymentWindow.open.mockResolvedValue({ paymentId: 'pay_1', signature: 'abc' });
+    await answerPage('AWAITING_PAYMENT', 'UNPAID');
+    await press('Pay ₹2,998');
+    await flush('POST', PAYMENT, checkout);
+    await flush('POST', `${PAYMENT}/confirm`, { state: 'UNPAID' });
+    for (let i = 0; i < 15; i++) {
+      await flush('GET', PAYMENT, { state: 'UNPAID' });
+      await vi.advanceTimersByTimeAsync(2000);
+    }
+    await answerPage('AWAITING_PAYMENT', 'UNPAID');
+    expect(text()).toContain("Please don't pay again");
+  });
+
+  it('allows another try after the window was closed', async () => {
+    paymentWindow.open.mockResolvedValue(null);
+    await answerPage('AWAITING_PAYMENT', 'UNPAID');
+    await press('Pay ₹2,998');
+    await flush('POST', PAYMENT, checkout);
+    await answerPage('AWAITING_PAYMENT', 'UNPAID');
+    expect(text()).toContain('You have not paid yet');
+    const button = [...page().querySelectorAll('button')].find((b) => /Pay/.test(b.textContent));
+    expect(button?.disabled).toBe(false);
+  });
+
+  it('explains when payment cannot start', async () => {
+    await answerPage('AWAITING_PAYMENT', 'UNPAID');
+    await press('Pay ₹2,998');
+    http
+      .expectOne(PAYMENT)
+      .flush({ detail: 'This order can no longer be paid.' }, { status: 409, statusText: 'x' });
+    await settle();
+    expect(text()).toContain('can no longer be paid');
+  });
+
+  it.each([
+    ['AWAITING_PAYMENT', 'CLOSED', 'payment is coming soon'],
+    ['EXPIRED', 'UNPAID', 'not paid in time'],
+    ['EXPIRED', 'REFUNDING', 'on its way back'],
+    ['CANCELLED', 'REFUNDED', 'Your payment was refunded'],
+  ])('explains an order that is %s with payment %s', async (status, state, message) => {
+    await answerPage(status, state);
+    expect(text()).toContain(message);
+    expect(text()).not.toContain('Pay ₹');
   });
 
   it('explains when an order is not found', async () => {
-    await open('/orders/CS-7K3M9QXB');
-    await refuse(ORDER, 404, 'Order not found.');
+    http.expectOne(ORDER).flush({ detail: 'Order not found.' }, { status: 404, statusText: 'x' });
+    await settle();
     expect(text()).toContain('Order not found.');
   });
 });

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import com.clothingstore.IntegrationTest;
+import com.clothingstore.TestShop;
 import com.jayway.jsonpath.JsonPath;
 import java.io.UnsupportedEncodingException;
 import java.util.Collections;
@@ -38,9 +39,7 @@ class CatalogueIT {
 
     @BeforeEach
     void emptyCatalogue() {
-        jdbc.update("delete from product_image");
-        jdbc.update("delete from product_variant");
-        jdbc.update("delete from product");
+        new TestShop(jdbc).clear();
     }
 
     @Test

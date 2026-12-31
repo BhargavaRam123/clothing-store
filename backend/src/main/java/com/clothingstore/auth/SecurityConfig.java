@@ -26,16 +26,27 @@ class SecurityConfig {
     static final String LOGIN_PATH = "/api/v1/auth/login";
     static final String REGISTER_PATH = "/api/v1/auth/register";
 
-    /** Scripts may only come from our own files, so injected ones do not run. Angular needs inline styles. */
-    private static final String CONTENT_SECURITY_POLICY = "default-src 'self'; style-src 'self' 'unsafe-inline'; "
-            + "img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+    /**
+     * Scripts may only come from our own files and the payment provider, so injected ones do not run.
+     * Angular needs inline styles.
+     */
+    static String contentSecurityPolicy(String paymentOrigins) {
+        var policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+                + "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+        if (paymentOrigins.isBlank()) {
+            return policy;
+        }
+        return policy
+                + "; script-src 'self' %1$s; connect-src 'self' %1$s; frame-src %1$s".formatted(paymentOrigins.strip());
+    }
 
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             RateLimiter limiter,
             @Value("${server.servlet.session.cookie.secure}") boolean secureCookies,
-            @Value("${store.security.client-ip-header}") String clientIpHeader) {
+            @Value("${store.security.client-ip-header}") String clientIpHeader,
+            @Value("${store.security.payment-origins}") String paymentOrigins) {
         var csrfTokens = CookieCsrfTokenRepository.withHttpOnlyFalse(); // Angular has to read this cookie.
         csrfTokens.setCookieCustomizer(cookie -> cookie.secure(secureCookies).sameSite("Lax"));
 
@@ -46,7 +57,7 @@ class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET, "/api/v1/auth/session", "/api/v1/products/**", "/api/v1/images/*")
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, REGISTER_PATH, "/api/v1/cart/quote")
+                        .requestMatchers(HttpMethod.POST, REGISTER_PATH, "/api/v1/cart/quote", "/api/v1/webhooks/*")
                         .permitAll()
                         // These only exist in the local profile.
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
@@ -63,9 +74,13 @@ class SecurityConfig {
                         .permitAll()
                         .anyRequest()
                         .denyAll())
-                .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                .headers(headers -> headers.contentSecurityPolicy(
+                                csp -> csp.policyDirectives(contentSecurityPolicy(paymentOrigins)))
                         .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
-                .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))
+                .csrf(csrf -> csrf.spa()
+                        .csrfTokenRepository(csrfTokens)
+                        // Not called by browsers; every message must carry a valid signature instead.
+                        .ignoringRequestMatchers("/api/v1/webhooks/*"))
                 .requestCache(RequestCacheConfigurer::disable)
                 .formLogin(login -> login.loginProcessingUrl(LOGIN_PATH)
                         .usernameParameter("email")

@@ -14,6 +14,16 @@ server:
         secure: false
 
 store:
+  security:
+    payment-origins: http://localhost:9091
+  # The stand-in in dev/razorpay. These are not real keys.
+  payments:
+    razorpay:
+      key-id: rzp_test_standin
+      key-secret: stand-in-key
+      webhook-secret: stand-in-webhook
+      base-url: http://localhost:9091
+      checkout-script: http://localhost:9091/v1/checkout.js
   orders:
     open: true
   images:

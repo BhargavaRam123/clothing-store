@@ -1,0 +1,44 @@
+<p><a routerLink="/orders">Your orders</a></p>
+@if (order(); as order) {
+  <h1>Order {{ order.number }}</h1>
+  <p role="status">
+    <strong>{{ statuses[order.status] }}</strong>, placed
+    {{ order.createdAt | date: 'd MMM y, h:mm a' }}
+  </p>
+  @switch (payment()) {
+    @case ('REFUNDING') {
+      <p class="note">
+        We received your payment but can't complete this order with it. The money is on its way back
+        to you.
+      </p>
+    }
+    @case ('REFUNDED') {
+      <p class="note">
+        Your payment was refunded. Banks usually take 5 to 7 working days to show it.
+      </p>
+    }
+  }
+  @if (order.status === 'AWAITING_PAYMENT') {
+    <p>We're holding these items for you until {{ order.expiresAt | date: 'h:mm a' }}.</p>
+    @if (payment() === 'CLOSED') {
+      <p>Online payment is coming soon.</p>
+    }
+    <p class="actions">
+      @if (payment() === 'UNPAID') {
+        <button type="button" class="button-primary" [disabled]="busy()" (click)="pay()">
+          Pay {{ order.totalPaise | rupees }}
+        </button>
+      }
+      <button type="button" [disabled]="busy()" (click)="cancel()">Cancel order</button>
+    </p>
+  } @else if (order.status === 'EXPIRED') {
+    <p>This order was not paid in time, so its items went back on sale.</p>
+  }
+  <p aria-live="polite">{{ message() }}</p>
+  <p class="error" role="alert">{{ error() }}</p>
+  <app-order-lines [order]="order" />
+} @else if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+} @else {
+  <p>Loading…</p>
+}

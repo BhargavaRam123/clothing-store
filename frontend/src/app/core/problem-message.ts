@@ -7,7 +7,7 @@ export function problemMessage(error: unknown): string {
       return 'This file is too large. The limit is 10 MB.';
     }
     const detail = (error.error as { detail?: unknown } | null)?.detail;
-    if ([400, 404, 409].includes(error.status) && typeof detail === 'string') {
+    if ([400, 404, 409, 503].includes(error.status) && typeof detail === 'string') {
       return detail;
     }
   }

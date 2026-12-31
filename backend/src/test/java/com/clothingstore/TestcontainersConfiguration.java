@@ -8,6 +8,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.utility.MountableFile;
 
 /** Keep the image versions in step with compose.yaml. */
 @TestConfiguration(proxyBeanMethods = false)
@@ -29,6 +30,31 @@ class TestcontainersConfiguration {
                 .withExposedPorts(9090)
                 .withEnv("COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS", BUCKET)
                 .waitingFor(Wait.forHttp("/" + BUCKET).forPort(9090));
+    }
+
+    /** The same stand-in as in compose.yaml. */
+    @Bean
+    GenericContainer<?> razorpayContainer() {
+        return new GenericContainer<>(DockerImageName.parse("node:26-alpine"))
+                .withExposedPorts(9091)
+                .withEnv("KEY_ID", "rzp_test_it")
+                .withEnv("KEY_SECRET", "it-key-secret")
+                .withEnv("WEBHOOK_SECRET", "it-webhook-secret")
+                .withCopyFileToContainer(MountableFile.forHostPath("../dev/razorpay/server.mjs"), "/app/server.mjs")
+                .withCommand("node", "/app/server.mjs")
+                .waitingFor(Wait.forHttp("/health").forPort(9091));
+    }
+
+    @Bean
+    DynamicPropertyRegistrar razorpaySettings(GenericContainer<?> razorpayContainer) {
+        return registry -> {
+            registry.add(
+                    "store.payments.razorpay.base-url",
+                    () -> "http://" + razorpayContainer.getHost() + ":" + razorpayContainer.getMappedPort(9091));
+            registry.add("store.payments.razorpay.key-id", () -> "rzp_test_it");
+            registry.add("store.payments.razorpay.key-secret", () -> "it-key-secret");
+            registry.add("store.payments.razorpay.webhook-secret", () -> "it-webhook-secret");
+        };
     }
 
     @Bean

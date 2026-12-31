@@ -7,6 +7,8 @@ import com.clothingstore.shared.ConflictException;
 import com.clothingstore.shared.NotFoundException;
 import java.time.Clock;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -17,7 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class OrderService {
+class OrderService implements Orders {
 
     /** Stops one person from reserving the whole shop without paying. */
     static final int MAX_UNPAID = 3;
@@ -129,6 +131,49 @@ class OrderService {
         }
     }
 
+    @Override
+    public PayableOrder findPayable(UUID accountId, String number) {
+        var order = findOwn(accountId, number);
+        return new PayableOrder(
+                order.id(),
+                order.number(),
+                order.totalPaise(),
+                order.status() == OrderStatus.AWAITING_PAYMENT,
+                order.expiresAt(),
+                order.address().recipient(),
+                order.address().phone());
+    }
+
+    @Override
+    @Transactional
+    public boolean confirmPaid(UUID orderId) {
+        if (orders.move(orderId, OrderStatus.AWAITING_PAYMENT, OrderStatus.PAID)) {
+            return true;
+        }
+        // The money came after the order expired. The customer still wants the items, so try again.
+        return orders.move(orderId, OrderStatus.EXPIRED, OrderStatus.PAID) && takeAgain(orderId);
+    }
+
+    /** Reserves everything once more, or puts the order back to expired if something has sold out. */
+    private boolean takeAgain(UUID orderId) {
+        var taken = new ArrayList<Order.Line>();
+        for (var line : sorted(findById(orderId))) {
+            if (!stock.take(line.variantId(), line.quantity())) {
+                taken.forEach(done -> stock.putBack(done.variantId(), done.quantity()));
+                orders.move(orderId, OrderStatus.PAID, OrderStatus.EXPIRED);
+                return false;
+            }
+            taken.add(line);
+        }
+        return true;
+    }
+
+    private static List<Order.Line> sorted(Order order) {
+        return order.lines().stream()
+                .sorted(Comparator.comparing(Order.Line::variantId))
+                .toList();
+    }
+
     Order findOwn(UUID accountId, String number) {
         return orders.findOwn(accountId, number).orElseThrow(() -> new NotFoundException("Order"));
     }
@@ -142,9 +187,7 @@ class OrderService {
         if (!orders.move(order.id(), OrderStatus.AWAITING_PAYMENT, to)) {
             return false;
         }
-        order.lines().stream()
-                .sorted((a, b) -> a.variantId().compareTo(b.variantId()))
-                .forEach(line -> stock.putBack(line.variantId(), line.quantity()));
+        sorted(order).forEach(line -> stock.putBack(line.variantId(), line.quantity()));
         return true;
     }
 

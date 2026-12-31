@@ -260,7 +260,7 @@
 		</plugins>
 	</build>
 	<profiles>
-		<!-- Breaks the order code on purpose and checks that a test notices: ./mvnw test-compile -Pmutation -->
+		<!-- Breaks the order and payment code on purpose and checks that a test notices: ./mvnw test-compile -Pmutation -->
 		<profile>
 			<id>mutation</id>
 			<build>
@@ -279,10 +279,12 @@
 						<configuration>
 							<targetClasses>
 								<param>com.clothingstore.orders.*</param>
+								<param>com.clothingstore.payments.*</param>
 								<param>com.clothingstore.catalogue.StockRepository</param>
 							</targetClasses>
 							<targetTests>
 								<param>com.clothingstore.orders.*</param>
+								<param>com.clothingstore.payments.*</param>
 								<param>com.clothingstore.catalogue.CatalogueIT</param>
 							</targetTests>
 							<threads>3</threads>

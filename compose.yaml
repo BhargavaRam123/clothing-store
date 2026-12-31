@@ -27,6 +27,19 @@ services:
       - image-data:/s3mockroot
     ports:
       - "127.0.0.1:9090:9090"
+  # Pretends to be Razorpay; see dev/razorpay/server.mjs.
+  razorpay:
+    image: node:26-alpine
+    command: ["node", "/app/server.mjs"]
+    environment:
+      KEY_ID: rzp_test_standin
+      KEY_SECRET: stand-in-key
+      WEBHOOK_SECRET: stand-in-webhook
+      WEBHOOK_URL: http://backend:8080/api/v1/webhooks/razorpay
+    ports:
+      - "127.0.0.1:9091:9091"
+    volumes:
+      - ./dev/razorpay:/app:ro
   backend:
     profiles: [app]
     build: .
@@ -35,12 +48,15 @@ services:
       DB_SCHEMA: ${DB_SCHEMA:-public}
       DB_URL: jdbc:postgresql://db:5432/clothing_store
       STORE_IMAGES_ENDPOINT: http://images:9090
+      STORE_PAYMENTS_RAZORPAY_BASE_URL: http://razorpay:9091
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
       db:
         condition: service_healthy
       images:
+        condition: service_started
+      razorpay:
         condition: service_started
 volumes:
   db-data:
