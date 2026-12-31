@@ -1,5 +1,6 @@
 <div class="panel">
   <h1>Create an account</h1>
+  <app-google-button />
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <label for="fullName">Full name</label>
     <input id="fullName" formControlName="fullName" autocomplete="name" />

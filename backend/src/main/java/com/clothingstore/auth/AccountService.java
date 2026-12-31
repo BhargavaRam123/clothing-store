@@ -34,6 +34,8 @@ class AccountService implements UserDetailsService {
     @Override
     public StoreUser loadUserByUsername(String email) {
         return accounts.findByEmail(normalize(email))
+                // Google accounts have no password. Treated like an unknown email, so nobody can tell.
+                .filter(account -> account.getPasswordHash() != null)
                 .map(StoreUser::new)
                 .orElseThrow(() -> new UsernameNotFoundException("No such account"));
     }

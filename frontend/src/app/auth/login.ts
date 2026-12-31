@@ -2,25 +2,32 @@ import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, authErrorMessage } from './auth.service';
+import { GoogleButton, googleErrorMessage, takeRememberedPage } from './google-button';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [GoogleButton, ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
 })
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly google = this.params.get('google');
 
-  /** Where the visitor was going. The router only opens our own pages, never another site. */
-  private readonly next = inject(ActivatedRoute).snapshot.queryParamMap.get('next');
-
-  protected readonly error = signal('');
+  protected readonly error = signal(googleErrorMessage(this.google));
   protected readonly busy = signal(false);
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
+
+  constructor() {
+    // Back from Google: the session is already there, so go on to where the visitor wanted to be.
+    if (this.google === 'done' && this.auth.user()) {
+      this.goOn(takeRememberedPage());
+    }
+  }
 
   protected submit(): void {
     this.form.markAllAsTouched();
@@ -31,12 +38,16 @@ export class Login {
     this.busy.set(true);
     this.error.set('');
     this.auth.login(email, password).subscribe({
-      next: () =>
-        void this.router.navigateByUrl(this.next ?? (this.auth.isAdmin() ? '/admin' : '/')),
+      next: () => this.goOn(this.params.get('next')),
       error: (error: unknown) => {
         this.error.set(authErrorMessage(error));
         this.busy.set(false);
       },
     });
+  }
+
+  /** The router only opens our own pages, never another site. */
+  private goOn(next: string | null): void {
+    void this.router.navigateByUrl(next ?? (this.auth.isAdmin() ? '/admin' : '/'));
   }
 }

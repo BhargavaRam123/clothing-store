@@ -1,5 +1,6 @@
 package com.clothingstore;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -43,6 +44,30 @@ class TestcontainersConfiguration {
                 .withCopyFileToContainer(MountableFile.forHostPath("../dev/razorpay/server.mjs"), "/app/server.mjs")
                 .withCommand("node", "/app/server.mjs")
                 .waitingFor(Wait.forHttp("/health").forPort(9091));
+    }
+
+    /** The same stand-in as in compose.yaml. */
+    @Bean
+    GenericContainer<?> googleContainer() {
+        return new GenericContainer<>(DockerImageName.parse("node:26-alpine"))
+                .withExposedPorts(9092)
+                .withEnv("CLIENT_ID", "it-client")
+                .withEnv("CLIENT_SECRET", "it-client-secret")
+                .withCopyFileToContainer(MountableFile.forHostPath("../dev/google/server.mjs"), "/app/server.mjs")
+                .withCommand("node", "/app/server.mjs")
+                .waitingFor(Wait.forHttp("/health").forPort(9092));
+    }
+
+    @Bean
+    DynamicPropertyRegistrar googleSettings(@Qualifier("googleContainer") GenericContainer<?> google) {
+        return registry -> {
+            var base = "http://" + google.getHost() + ":" + google.getMappedPort(9092);
+            registry.add("store.google.client-id", () -> "it-client");
+            registry.add("store.google.client-secret", () -> "it-client-secret");
+            registry.add("store.google.authorization-uri", () -> base + "/authorize");
+            registry.add("store.google.token-uri", () -> base + "/token");
+            registry.add("store.google.keys-uri", () -> base + "/certs");
+        };
     }
 
     @Bean

@@ -14,8 +14,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
@@ -44,12 +44,14 @@ class SecurityConfig {
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             RateLimiter limiter,
+            GoogleLogin google,
             @Value("${server.servlet.session.cookie.secure}") boolean secureCookies,
             @Value("${store.security.client-ip-header}") String clientIpHeader,
             @Value("${store.security.payment-origins}") String paymentOrigins) {
         var csrfTokens = CookieCsrfTokenRepository.withHttpOnlyFalse(); // Angular has to read this cookie.
         csrfTokens.setCookieCustomizer(cookie -> cookie.secure(secureCookies).sameSite("Lax"));
 
+        google.addTo(http);
         return http.authorizeHttpRequests(requests -> requests.dispatcherTypeMatchers(DispatcherType.ERROR)
                         .permitAll()
                         .requestMatchers("/api/health/**")
@@ -93,8 +95,8 @@ class SecurityConfig {
                                 Problems.write(response, HttpStatus.UNAUTHORIZED, "Please sign in."))
                         .accessDeniedHandler((request, response, e) ->
                                 Problems.write(response, HttpStatus.FORBIDDEN, "You are not allowed to do this.")))
-                .addFilterBefore(
-                        new AuthRateLimitFilter(limiter, clientIpHeader), UsernamePasswordAuthenticationFilter.class)
+                // Before anything that logs in or out, but after the CSRF check.
+                .addFilterBefore(new AuthRateLimitFilter(limiter, clientIpHeader), LogoutFilter.class)
                 .build();
     }
 

@@ -8,5 +8,7 @@ interface AccountRepository extends JpaRepository<Account, UUID> {
 
     Optional<Account> findByEmail(String email);
 
+    Optional<Account> findByGoogleSubject(String googleSubject);
+
     boolean existsByRole(Role role);
 }

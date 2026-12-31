@@ -10,7 +10,13 @@ import { Register } from './register';
 @Component({ template: '' })
 class Blank {}
 
-const auth = { login: vi.fn(), register: vi.fn(), isAdmin: signal(false) };
+const auth = {
+  login: vi.fn(),
+  register: vi.fn(),
+  isAdmin: signal(false),
+  user: signal<object | null>(null),
+  googleLogin: signal(false),
+};
 
 function open<T>(page: Type<T>) {
   TestBed.configureTestingModule({
@@ -41,6 +47,65 @@ const credentials = { email: 'asha@example.com', password: 'long-enough-password
 beforeEach(() => {
   vi.resetAllMocks();
   auth.isAdmin.set(false);
+  auth.user.set(null);
+  auth.googleLogin.set(false);
+  sessionStorage.clear();
+});
+
+const openedWith = (params: Record<string, string>) =>
+  TestBed.overrideProvider(ActivatedRoute, {
+    useValue: { snapshot: { queryParamMap: convertToParamMap(params) } },
+  });
+
+describe('Google', () => {
+  const link = (fixture: ComponentFixture<unknown>) =>
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a.google');
+
+  it.each([Login, Register])('is offered on %o only when the server supports it', (page) => {
+    const fixture = open<Login | Register>(page);
+    expect(link(fixture)).toBeNull();
+    auth.googleLogin.set(true);
+    fixture.detectChanges();
+    expect(link(fixture)?.textContent).toContain('Continue with Google');
+    expect(link(fixture)?.getAttribute('href')).toBe('/api/v1/auth/oauth/google');
+  });
+
+  it.each([
+    [{ next: '/checkout' }, false, '/checkout'],
+    [{}, false, '/'],
+    [{}, true, '/admin'],
+  ])('leaving from %o as admin %s comes back to %s', (params, isAdmin, expected) => {
+    sessionStorage.setItem('after-google', '/left-from-last-time');
+    auth.googleLogin.set(true);
+    openedWith(params as Record<string, string>);
+    const button = link(open(Login))!;
+    button.addEventListener('click', (event) => event.preventDefault());
+    button.click();
+
+    TestBed.resetTestingModule();
+    openedWith({ google: 'done' });
+    auth.user.set({});
+    auth.isAdmin.set(isAdmin);
+    const navigate = vi.spyOn(Router.prototype, 'navigateByUrl');
+    open(Login);
+    expect(navigate).toHaveBeenCalledWith(expected);
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it.each([
+    ['exists', 'already has an account'],
+    ['unverified', "hasn't verified"],
+    ['failed', 'try again'],
+    ['cancelled', ''],
+    ['done', ''], // The session did not survive, so the form simply stays.
+  ])('explains the result %s', (google, message) => {
+    openedWith({ google });
+    const navigate = vi.spyOn(Router.prototype, 'navigateByUrl');
+    const alert = (open(Login).nativeElement as HTMLElement).querySelector('[role=alert]')!;
+    expect(alert.textContent).toContain(message);
+    expect(alert.textContent === '').toBe(message === '');
+    expect(navigate).not.toHaveBeenCalled();
+  });
 });
 
 describe('Login', () => {

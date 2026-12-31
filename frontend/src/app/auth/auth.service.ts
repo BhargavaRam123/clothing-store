@@ -18,13 +18,17 @@ export interface Registration {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly current = signal<User | null>(null);
+  private readonly google = signal(false);
 
   readonly user = this.current.asReadonly();
+  /** Whether the server offers signing in with Google. */
+  readonly googleLogin = this.google.asReadonly();
   /** Only decides what to show. The server checks the role on every request. */
   readonly isAdmin = computed(() => this.current()?.role === 'ADMIN');
 
   refresh(): Observable<User | null> {
-    return this.http.get<{ user: User | null }>('/api/v1/auth/session').pipe(
+    return this.http.get<{ user: User | null; googleLogin: boolean }>('/api/v1/auth/session').pipe(
+      tap(({ googleLogin }) => this.google.set(googleLogin)),
       map(({ user }) => user),
       tap((user) => this.current.set(user)),
     );
@@ -59,7 +63,7 @@ export function authErrorMessage(error: unknown): string {
     case 401:
       return 'Email or password is incorrect.';
     case 409:
-      return 'An account with this email already exists. Try logging in.';
+      return 'An account with this email already exists. Try logging in, or continue with Google.';
     case 429:
       return 'Too many attempts. Please wait a few minutes and try again.';
     default:

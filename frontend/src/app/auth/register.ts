@@ -2,10 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, authErrorMessage } from './auth.service';
+import { GoogleButton } from './google-button';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [GoogleButton, ReactiveFormsModule, RouterLink],
   templateUrl: './register.html',
 })
 export class Register {

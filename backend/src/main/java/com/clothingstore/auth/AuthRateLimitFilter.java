@@ -30,8 +30,12 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
     static final Rule LOGIN_PER_IP = new Rule("login-ip", 100, LOGIN_WINDOW);
     static final Rule REGISTER_PER_IP = new Rule("register-ip", 20, Duration.ofHours(1));
 
+    static final Rule GOOGLE_PER_IP = new Rule("google-ip", 60, LOGIN_WINDOW);
+
     private static final RequestMatcher LOGIN = post(SecurityConfig.LOGIN_PATH);
     private static final RequestMatcher REGISTER = post(SecurityConfig.REGISTER_PATH);
+    private static final RequestMatcher GOOGLE =
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, GoogleLogin.START_PATH);
 
     private final RateLimiter limiter;
     private final String clientIpHeader;
@@ -57,6 +61,9 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
         var ip = clientIp(request);
         if (REGISTER.matches(request)) {
             return limiter.attempt(REGISTER_PER_IP, ip);
+        }
+        if (GOOGLE.matches(request)) {
+            return limiter.attempt(GOOGLE_PER_IP, ip); // Every start saves a session.
         }
         if (!LOGIN.matches(request)) {
             return Optional.empty();

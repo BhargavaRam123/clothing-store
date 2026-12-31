@@ -10,7 +10,9 @@ describe('AuthService', () => {
   let auth: AuthService;
 
   const answerSession = (user: User | null) =>
-    http.expectOne({ method: 'GET', url: '/api/v1/auth/session' }).flush({ user });
+    http
+      .expectOne({ method: 'GET', url: '/api/v1/auth/session' })
+      .flush({ user, googleLogin: true });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -42,6 +44,7 @@ describe('AuthService', () => {
     http.expectOne('/api/v1/auth/login').flush(null);
     answerSession(asha);
     expect(auth.user()).toEqual(asha);
+    expect(auth.googleLogin()).toBe(true);
     expect(auth.isAdmin()).toBe(false);
 
     auth.logout().subscribe();

@@ -1,6 +1,7 @@
 package com.clothingstore.auth;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -17,7 +18,7 @@ class StoreUser extends User implements SignedIn {
     StoreUser(Account account) {
         super(
                 account.getEmail(),
-                account.getPasswordHash(),
+                Objects.requireNonNullElse(account.getPasswordHash(), ""),
                 List.of(new SimpleGrantedAuthority("ROLE_" + account.getRole())));
         this.id = account.getId();
         this.fullName = account.getFullName();
