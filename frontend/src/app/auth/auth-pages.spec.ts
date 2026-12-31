@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 import { Login } from './login';
@@ -77,6 +77,17 @@ describe('Login', () => {
     await submit(fixture, credentials);
     expect(auth.login).toHaveBeenCalledTimes(1);
   });
+});
+
+it.each([Login, Register])('%o returns to the page the visitor wanted', async (component) => {
+  auth.login.mockReturnValue(of(null));
+  auth.register.mockReturnValue(of(null));
+  const route = { snapshot: { queryParamMap: convertToParamMap({ next: '/checkout' }) } };
+  TestBed.overrideProvider(ActivatedRoute, { useValue: route });
+  const navigate = vi.spyOn(Router.prototype, 'navigateByUrl');
+  const fixture = open<Login | Register>(component);
+  await submit(fixture, component === Login ? credentials : { fullName: 'Asha', ...credentials });
+  expect(navigate).toHaveBeenCalledWith('/checkout');
 });
 
 describe('Register', () => {

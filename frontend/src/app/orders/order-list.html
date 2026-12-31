@@ -1,0 +1,68 @@
+<h1>{{ admin ? 'Orders' : 'Your orders' }}</h1>
+@if (admin) {
+  <p>
+    <label
+      >Status
+      <select #choice (change)="filter(choice.value)">
+        <option value="" [selected]="!status()">All</option>
+        @for (name of statusNames; track name) {
+          <option [value]="name" [selected]="name === status()">{{ statuses[name] }}</option>
+        }
+      </select>
+    </label>
+  </p>
+}
+@if (state()?.result; as result) {
+  @if (result.items.length > 0) {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Order</th>
+            <th scope="col">Placed</th>
+            @if (admin) {
+              <th scope="col">Customer</th>
+            }
+            <th scope="col">Items</th>
+            <th scope="col">Total</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of result.items; track order.id) {
+            <tr>
+              <td>
+                <a [routerLink]="link(order)">{{ order.number }}</a>
+              </td>
+              <td>{{ order.createdAt | date: 'd MMM y, h:mm a' }}</td>
+              @if (admin) {
+                <td>{{ order.recipient }}</td>
+              }
+              <td>{{ order.items }}</td>
+              <td>{{ order.totalPaise | rupees }}</td>
+              <td>{{ statuses[order.status] }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <nav aria-label="Pages">
+      @if (result.page > 0) {
+        <a [routerLink]="[]" [queryParams]="{ page: result.page - 1 }" queryParamsHandling="merge"
+          >Newer</a
+        >
+      }
+      @if ((result.page + 1) * result.pageSize < result.totalItems) {
+        <a [routerLink]="[]" [queryParams]="{ page: result.page + 1 }" queryParamsHandling="merge"
+          >Older</a
+        >
+      }
+    </nav>
+  } @else {
+    <p>No orders here yet.</p>
+  }
+} @else if (state()?.error; as error) {
+  <p class="error" role="alert">{{ error }}</p>
+} @else {
+  <p>Loading…</p>
+}

@@ -6,7 +6,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 
 /** The signed-in user. Stored in the session, so changes must stay compatible with serialVersionUID. */
-class StoreUser extends User {
+class StoreUser extends User implements SignedIn {
 
     private static final long serialVersionUID = 1L;
 
@@ -24,7 +24,8 @@ class StoreUser extends User {
         this.role = account.getRole();
     }
 
-    UUID getId() {
+    @Override
+    public UUID getId() {
         return id;
     }
 

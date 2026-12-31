@@ -173,7 +173,8 @@ class CatalogueIT {
     void stockCannotGoBelowZero() {
         var variant = addVariant(create("Shirt", "Plain", "SHIRTS", 50_000), "M", "Blue", 2);
         assertThat(changeStock(variant, -3)).hasStatus(HttpStatus.CONFLICT);
-        assertThat(this.<Integer>read(changeStock(variant, -2), "$.stock")).isZero();
+        assertThat(this.<Integer>read(changeStock(variant, 3), "$.stock")).isEqualTo(5);
+        assertThat(this.<Integer>read(changeStock(variant, -5), "$.stock")).isZero();
         assertThat(changeStock(UUID.randomUUID().toString(), 1)).hasStatus(HttpStatus.NOT_FOUND);
     }
 

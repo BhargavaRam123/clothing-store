@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './auth/admin.guard';
+import { signedInGuard } from './auth/signed-in.guard';
 
 export const routes: Routes = [
   {
@@ -12,6 +13,29 @@ export const routes: Routes = [
     path: 'products/:slug',
     title: 'Product - Clothing Store',
     loadComponent: () => import('./shop/product-page').then((m) => m.ProductPage),
+  },
+  {
+    path: 'cart',
+    title: 'Cart - Clothing Store',
+    loadComponent: () => import('./cart/cart-page').then((m) => m.CartPage),
+  },
+  {
+    path: 'checkout',
+    title: 'Check out - Clothing Store',
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./orders/checkout').then((m) => m.Checkout),
+  },
+  {
+    path: 'orders',
+    title: 'Your orders - Clothing Store',
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./orders/order-list').then((m) => m.OrderList),
+  },
+  {
+    path: 'orders/:number',
+    title: 'Your order - Clothing Store',
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./orders/order-page').then((m) => m.OrderPage),
   },
   {
     path: 'login',

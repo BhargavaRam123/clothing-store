@@ -29,5 +29,5 @@
     <p class="error" role="alert">{{ error() }}</p>
     <button type="submit" [disabled]="busy()">Create account</button>
   </form>
-  <p>Already have an account? <a routerLink="/login">Log in</a></p>
+  <p>Already have an account? <a routerLink="/login" queryParamsHandling="preserve">Log in</a></p>
 </div>

@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, authErrorMessage } from './auth.service';
 
 @Component({
@@ -11,6 +11,8 @@ import { AuthService, authErrorMessage } from './auth.service';
 export class Register {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
+  private readonly next = inject(ActivatedRoute).snapshot.queryParamMap.get('next');
 
   protected readonly error = signal('');
   protected readonly busy = signal(false);
@@ -29,7 +31,7 @@ export class Register {
     this.busy.set(true);
     this.error.set('');
     this.auth.register(this.form.getRawValue()).subscribe({
-      next: () => void this.router.navigateByUrl('/'),
+      next: () => void this.router.navigateByUrl(this.next ?? '/'),
       error: (error: unknown) => {
         this.error.set(authErrorMessage(error));
         this.busy.set(false);

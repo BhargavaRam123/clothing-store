@@ -68,6 +68,9 @@ springdoc:
     enabled: false
 
 store:
+  orders:
+    open: false # Turned on once payments work.
+    hold: 15m # How long stock is kept for an order that is not paid.
   security:
     # Header with the visitor's address, set only where a trusted proxy always overwrites it.
     client-ip-header: ""

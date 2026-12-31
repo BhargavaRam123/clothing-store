@@ -46,7 +46,7 @@ class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET, "/api/v1/auth/session", "/api/v1/products/**", "/api/v1/images/*")
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, REGISTER_PATH)
+                        .requestMatchers(HttpMethod.POST, REGISTER_PATH, "/api/v1/cart/quote")
                         .permitAll()
                         // These only exist in the local profile.
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")

@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { CartService } from '../cart/cart.service';
 import { ProductList } from './product-list';
 import { ProductPage } from './product-page';
 import { Product, ProductCard } from './shop.service';
@@ -162,7 +163,14 @@ describe('ProductPage', () => {
     ],
   };
   const sizes = () =>
-    [...page().querySelectorAll('li')].map((li) => li.textContent.trim().replace(/\s+/g, ' '));
+    [...page().querySelectorAll('[aria-labelledby=size] button')].map((button) =>
+      button.textContent.trim().replace(/\s+/g, ' '),
+    );
+  const click = async (label: string) => {
+    [...page().querySelectorAll('button')].find((b) => b.textContent.trim() === label)!.click();
+    await harness.fixture.whenStable();
+  };
+  const message = () => page().querySelector('[role=status]')!.textContent;
 
   it('shows the sizes of the chosen colour', async () => {
     await open('/products/linen-shirt-1');
@@ -174,6 +182,29 @@ describe('ProductPage', () => {
     page().querySelectorAll<HTMLButtonElement>('.choices button')[1].click();
     await harness.fixture.whenStable();
     expect(sizes()).toEqual(['One size']);
+  });
+
+  it('adds the chosen size to the cart', async () => {
+    localStorage.clear();
+    await open('/products/linen-shirt-1');
+    http.expectOne('/api/v1/products/linen-shirt-1').flush(product);
+    await harness.fixture.whenStable();
+    const cart = TestBed.inject(CartService);
+
+    await click('Add to cart');
+    expect(message()).toContain('Choose a size first.');
+    await click('M');
+    expect(message().trim()).toBe('');
+    await click('Add to cart');
+    expect(message()).toContain('Added to your cart.');
+    expect(cart.items()).toEqual([{ variantId: '1', quantity: 1 }]);
+
+    await click('White'); // Has only one size, so that is chosen already.
+    await click('Add to cart');
+    expect(cart.items()).toContainEqual({ variantId: '3', quantity: 1 });
+    cart.setQuantity('3', 10);
+    await click('Add to cart');
+    expect(message()).toContain("can't hold any more");
   });
 
   it.each([

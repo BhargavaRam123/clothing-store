@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Import;
 /** The whole application against real PostgreSQL. Sharing one setup lets Spring start it only once. */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest
+@SpringBootTest(properties = "store.orders.open=true")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 public @interface IntegrationTest {}

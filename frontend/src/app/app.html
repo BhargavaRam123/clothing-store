@@ -1,10 +1,12 @@
 <header>
   <a class="brand" routerLink="/">Clothing Store</a>
   <nav aria-label="Account">
+    <a routerLink="/cart">Cart ({{ cart.count() }})</a>
     @if (auth.user(); as user) {
       @if (auth.isAdmin()) {
         <a routerLink="/admin">Admin</a>
       }
+      <a routerLink="/orders">Orders</a>
       <span class="greeting">Hi, {{ user.fullName }}</span>
       <button type="button" (click)="logout()">Log out</button>
     } @else {
