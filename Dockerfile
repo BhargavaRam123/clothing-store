@@ -6,7 +6,7 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /build
 COPY backend/.mvn .mvn
 COPY backend/mvnw backend/pom.xml ./
@@ -17,7 +17,7 @@ COPY --from=site /site/dist/frontend/browser/ src/main/resources/static/
 RUN ./mvnw -B -q package -Dmaven.test.skip=true -Dspotless.check.skip=true \
     && java -Djarmode=tools -jar target/app.jar extract --layers --destination extracted
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
 COPY --from=build /build/extracted/dependencies/ ./
