@@ -8,11 +8,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.clothingstore.IntegrationTest;
+import com.clothingstore.TestShop;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -47,11 +47,8 @@ class SampleProductsIT {
     private final ConfigurableApplicationContext context = mock();
 
     @BeforeEach
-    @AfterEach
     void emptyCatalogue() {
-        jdbc.update("delete from product_image");
-        jdbc.update("delete from product_variant");
-        jdbc.update("delete from product");
+        new TestShop(jdbc).clear();
     }
 
     @Test

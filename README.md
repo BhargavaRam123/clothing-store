@@ -7,7 +7,7 @@ Angular storefront and admin area, Spring Boot API, PostgreSQL. Payments through
 Needs Java 21, Node 26 and Docker Desktop.
 
 ```sh
-docker compose up -d                                             # database and image storage
+docker compose up -d                                             # database, image storage and pretend payments
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # API on :8080
 cd frontend && npm ci && npm start                               # site on :4200
 ```
@@ -39,6 +39,6 @@ MSYS_NO_PATHCONV=1 docker compose --profile app run --rm -v "$(pwd -W 2>/dev/nul
 - Frontend: `npm run format:check`, `npm run lint`, `npm test`, `npm run build`. Fix formatting with `npm run format`.
 - Browser: `npm run e2e` from `frontend`, in Git Bash. It uses a separate, temporary database, but stop your local copy first because the ports are the same. Run `npx playwright install chromium` once beforehand.
 
-- Mutation testing: `./mvnw test-compile -Pmutation` from `backend` breaks the order code on purpose and checks that a test notices. It takes a few minutes, so GitHub runs it weekly instead of on every change.
+- Mutation testing: `./mvnw test-compile -Pmutation` from `backend` breaks the order and payment code on purpose and checks that a test notices. It takes a few minutes, so GitHub runs it weekly instead of on every change.
 
 CI runs the same commands on every pull request. Design notes are in [docs](docs/).

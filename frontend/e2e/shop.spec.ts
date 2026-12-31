@@ -102,7 +102,45 @@ test('an admin publishes a shirt and a customer orders it', async ({ page, brows
     await expect(page.getByRole('cell', { name: 'Asha Rao' }).first()).toBeVisible();
   });
 
-  await test.step('cancelling returns the stock', async () => {
+  await test.step('the customer closes the payment window, fails once and then pays', async () => {
+    await visitor.getByRole('button', { name: 'Pay ₹2,999' }).click();
+    await visitor.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+    await expect(visitor.getByText('You have not paid yet')).toBeVisible();
+    await visitor.getByRole('button', { name: 'Pay ₹2,999' }).click();
+    await visitor.getByRole('button', { name: 'Fail the payment' }).click();
+    await visitor.getByRole('button', { name: 'Pay successfully' }).click();
+    await expect(visitor.getByRole('status')).toContainText('Paid');
+  });
+
+  await test.step('the admin packs, ships and delivers it', async () => {
+    await page.goto('/admin/orders?status=PAID');
+    await page
+      .getByRole('row', { name: /Asha Rao/ })
+      .getByRole('link')
+      .click();
+    for (const step of ['packed', 'shipped', 'delivered']) {
+      await page.getByRole('button', { name: `Mark as ${step}` }).click();
+    }
+    await expect(page.getByRole('status')).toContainText('Delivered');
+    await visitor.reload();
+    await expect(visitor.getByRole('status')).toContainText('Delivered');
+  });
+
+  await test.step('cancelling another order returns its stock', async () => {
+    await visitor.goto('/');
+    await visitor.getByLabel('Search').fill(name);
+    await visitor.getByRole('button', { name: 'Search' }).click();
+    await visitor.getByRole('link', { name }).click();
+    await visitor.getByRole('button', { name: 'M', exact: true }).click();
+    await visitor.getByRole('button', { name: 'Add to cart' }).click();
+    await visitor.goto('/checkout');
+    await visitor.getByLabel('Full name').fill('Asha Rao');
+    await visitor.getByLabel('Mobile number').fill('9876543210');
+    await visitor.getByLabel('House and street').fill('12 MG Road');
+    await visitor.getByLabel('City').fill('Bengaluru');
+    await visitor.getByLabel('State').selectOption('Karnataka');
+    await visitor.getByLabel('PIN code').fill('560001');
+    await visitor.getByRole('button', { name: 'Place order' }).click();
     visitor.on('dialog', (dialog) => void dialog.accept());
     await visitor.getByRole('button', { name: 'Cancel order' }).click();
     await expect(visitor.getByRole('status')).toContainText('Cancelled');

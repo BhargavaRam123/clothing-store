@@ -7,7 +7,8 @@ import static org.assertj.core.api.Assertions.within;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import com.clothingstore.IntegrationTest;
-import com.clothingstore.auth.SignedIn;
+import com.clothingstore.TestShop;
+import com.clothingstore.TestShop.Customer;
 import com.clothingstore.catalogue.Stock;
 import com.clothingstore.shared.ConflictException;
 import com.jayway.jsonpath.JsonPath;
@@ -22,7 +23,6 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,8 +33,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.core.authority.AuthorityUtils;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -44,23 +42,6 @@ class OrdersIT {
     private static final String ORDERS = "/api/v1/orders";
     private static final String ADMIN = "/api/v1/admin/orders";
     private static final long PRICE = 149_900;
-
-    /** Stands in for the auth module's own user class, which other modules cannot see. */
-    static final class Customer extends User implements SignedIn {
-
-        private static final long serialVersionUID = 1L;
-        private final UUID id;
-
-        Customer(UUID id) {
-            super(id + "@example.com", "unused", AuthorityUtils.createAuthorityList("ROLE_CUSTOMER"));
-            this.id = id;
-        }
-
-        @Override
-        public UUID getId() {
-            return id;
-        }
-    }
 
     record Item(UUID variant, int quantity) {}
 
@@ -79,22 +60,14 @@ class OrdersIT {
     @Autowired
     private Stock stock;
 
+    private TestShop shop;
     private Customer asha;
 
     @BeforeEach
     void setUp() {
-        clean();
+        shop = new TestShop(jdbc);
+        shop.clear();
         asha = customer();
-    }
-
-    @AfterEach
-    void clean() {
-        jdbc.update("delete from order_line");
-        jdbc.update("delete from customer_order");
-        jdbc.update("delete from product_image");
-        jdbc.update("delete from product_variant");
-        jdbc.update("delete from product");
-        jdbc.update("delete from account where email like '%@orders.test'");
     }
 
     // ---- cart
@@ -425,30 +398,15 @@ class OrdersIT {
     // ---- helpers
 
     private Customer customer() {
-        var id = UUID.randomUUID();
-        jdbc.update(
-                "insert into account (id, email, full_name, password_hash, role) values (?, ?, 'Test', 'x', 'CUSTOMER')",
-                id,
-                id + "@orders.test");
-        return new Customer(id);
+        return shop.customer();
     }
 
     private UUID variant(String name, long price, int stock) {
-        var product = UUID.randomUUID();
-        var variant = UUID.randomUUID();
-        jdbc.update("""
-                insert into product (id, slug, name, description, category, price_paise, status, version)
-                values (?, ?, ?, 'x', 'SHIRTS', ?, 'ACTIVE', 0)""", product, product.toString(), name, price);
-        jdbc.update(
-                "insert into product_variant (id, product_id, size, colour, stock) values (?, ?, 'M', 'Blue', ?)",
-                variant,
-                product,
-                stock);
-        return variant;
+        return shop.variant(name, price, stock);
     }
 
     private int stockOf(UUID variant) {
-        return jdbc.queryForObject("select stock from product_variant where id = ?", Integer.class, variant);
+        return shop.stockOf(variant);
     }
 
     private static String items(Item... items) {
