@@ -46,6 +46,9 @@ class GoogleAccounts {
             return new StoreUser(
                     accounts.saveAndFlush(Account.fromGoogle(email, google.displayName(), google.subject())));
         }
+        if (google.subject().equals(existing.getGoogleSubject())) {
+            return new StoreUser(existing); // Another tab created it a moment ago.
+        }
         // An admin account is too valuable to hand over because of a matching email.
         if (existing.getRole() == Role.ADMIN || existing.getGoogleSubject() != null || !google.ownsMailbox()) {
             throw new Refused("exists");
