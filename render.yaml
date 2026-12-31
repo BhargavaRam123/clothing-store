@@ -1,0 +1,42 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Values marked "sync: false" are secrets or account details. Render asks for them; they never go in Git.
+services:
+  - type: web
+    name: clothing-store
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /api/health/readiness
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SCHEMA # Supabase can publish "public" through its web API, so we stay out of it.
+        value: store
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
+      - key: STORE_IMAGES_ENDPOINT
+        sync: false
+      - key: STORE_IMAGES_REGION
+        sync: false
+      - key: STORE_IMAGES_BUCKET
+        value: product-images
+      - key: STORE_IMAGES_ACCESS_KEY
+        sync: false
+      - key: STORE_IMAGES_SECRET_KEY
+        sync: false
+      # Render's network sets this header, so visitors cannot forge it. Never set it on a host that does not.
+      - key: STORE_SECURITY_CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: native
+      # The free server has a tenth of a CPU. Cost 10 is the lowest OWASP recommends for BCrypt.
+      - key: STORE_SECURITY_PASSWORD_COST
+        value: "10"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"

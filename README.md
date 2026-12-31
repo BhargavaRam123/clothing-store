@@ -1,6 +1,6 @@
 # Clothing store
 
-Angular storefront and admin area, Spring Boot API, PostgreSQL. Payments through Razorpay (test mode), hosted on AWS Mumbai.
+Angular storefront and admin area, Spring Boot API, PostgreSQL. Payments through Razorpay (test mode), hosted on free plans for now ([how](docs/hosting.md)).
 
 ## Run it locally
 

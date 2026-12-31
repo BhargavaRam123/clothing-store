@@ -37,7 +37,6 @@ jobs:
             backend/target/site/jacoco
             backend/target/surefire-reports
             backend/target/failsafe-reports
-      - run: docker build -t clothing-store-backend .
 
   frontend:
     runs-on: ubuntu-latest

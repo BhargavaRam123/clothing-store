@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export COMPOSE_PROJECT_NAME=clothing-store-e2e
+export DB_SCHEMA=store # as in production
 export STORE_SETUP_ADMIN_EMAIL=admin@example.com
 STORE_SETUP_ADMIN_PASSWORD="e2e-$RANDOM-$RANDOM-$RANDOM-$RANDOM"
 export STORE_SETUP_ADMIN_PASSWORD

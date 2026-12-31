@@ -25,6 +25,13 @@ class ImageProcessorTest {
     }
 
     @Test
+    void acceptsTheLargestAllowedPhoto() throws IOException {
+        var result = TestImages.read(processor.toWebJpeg(TestImages.jpeg(7300, 5470)));
+        assertThat(result.getWidth()).isEqualTo(1600);
+        assertThat(result.getHeight()).isBetween(1198, 1200);
+    }
+
+    @Test
     void doesNotEnlargeSmallImages() throws IOException {
         var result = TestImages.read(processor.toWebJpeg(TestImages.jpeg(300, 200)));
         assertThat(result.getWidth()).isEqualTo(300);

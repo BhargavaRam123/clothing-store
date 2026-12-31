@@ -1,5 +1,5 @@
 # Local development only. `docker compose up -d` starts the database and image storage;
-# `docker compose --profile app up --build` also runs the packaged backend.
+# `docker compose --profile app up --build` also runs the packaged site and API on :8080.
 name: clothing-store
 services:
   db:
@@ -29,9 +29,10 @@ services:
       - "127.0.0.1:9090:9090"
   backend:
     profiles: [app]
-    build: ./backend
+    build: .
     environment:
       SPRING_PROFILES_ACTIVE: local
+      DB_SCHEMA: ${DB_SCHEMA:-public}
       DB_URL: jdbc:postgresql://db:5432/clothing_store
       STORE_IMAGES_ENDPOINT: http://images:9090
     ports:

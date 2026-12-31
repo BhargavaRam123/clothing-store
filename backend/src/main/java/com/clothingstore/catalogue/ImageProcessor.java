@@ -7,6 +7,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.locks.ReentrantLock;
 import javax.imageio.ImageIO;
 import net.coobird.thumbnailator.Thumbnails;
 import org.springframework.stereotype.Component;
@@ -22,7 +23,17 @@ class ImageProcessor {
     private static final long MAX_PIXELS = 40_000_000;
     private static final Set<String> FORMATS = Set.of("jpeg", "png");
 
+    static {
+        // Makes Thumbnailator skip pixels while reading large photos. Unpacking 40 megapixels in full
+        // needs more memory than a small server has.
+        System.setProperty("thumbnailator.conserveMemoryWorkaround", "true");
+    }
+
+    /** One at a time: an unpacked photo can take 100 MB, and small servers have little memory. */
+    private final ReentrantLock oneAtATime = new ReentrantLock();
+
     byte[] toWebJpeg(byte[] upload) {
+        oneAtATime.lock();
         try {
             var side = Math.min(MAX_SIDE, longestSide(upload));
             var output = new ByteArrayOutputStream();
@@ -35,6 +46,8 @@ class ImageProcessor {
             return output.toByteArray();
         } catch (IOException | IllegalArgumentException | IndexOutOfBoundsException e) {
             throw new InvalidImageException("This image is damaged. Please try another file.");
+        } finally {
+            oneAtATime.unlock();
         }
     }
 

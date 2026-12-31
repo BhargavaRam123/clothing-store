@@ -2,11 +2,20 @@ import { expect, Page, test } from '@playwright/test';
 
 const ADMIN_EMAIL = process.env['STORE_SETUP_ADMIN_EMAIL']!;
 const ADMIN_PASSWORD = process.env['STORE_SETUP_ADMIN_PASSWORD']!;
-// A one-pixel PNG.
-const IMAGE = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64',
-);
+
+/** A picture as large as a phone photo, drawn by the browser. */
+async function photo(page: Page): Promise<Buffer> {
+  const url = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 3000;
+    canvas.height = 4000;
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = 'steelblue';
+    context.fillRect(0, 0, 3000, 4000);
+    return canvas.toDataURL('image/png');
+  });
+  return Buffer.from(url.split(',')[1], 'base64');
+}
 
 async function login(page: Page, email: string, password: string): Promise<void> {
   await page.goto('/login');
@@ -37,7 +46,7 @@ test('an admin publishes a shirt and a visitor finds it', async ({ page, browser
   await page.getByLabel('JPEG or PNG').setInputFiles({
     name: 'shirt.png',
     mimeType: 'image/png',
-    buffer: IMAGE,
+    buffer: await photo(page),
   });
   await page.getByLabel('Describe the image').fill('A folded blue shirt');
   await page.getByRole('button', { name: 'Add image' }).click();
@@ -54,7 +63,9 @@ test('an admin publishes a shirt and a visitor finds it', async ({ page, browser
   await expect(visitor.getByText('₹1,499.50')).toBeVisible();
   const image = visitor.getByAltText('A folded blue shirt');
   await expect(image).toBeVisible();
-  expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  expect(
+    await image.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]),
+  ).toEqual([1200, 1600]);
 });
 
 test('a customer signs up, stays logged in, cannot open the admin area, and logs out', async ({

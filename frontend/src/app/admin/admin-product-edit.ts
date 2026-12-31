@@ -2,7 +2,7 @@ import { KeyValuePipe, TitleCasePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable, switchMap } from 'rxjs';
+import { from, Observable, switchMap } from 'rxjs';
 import { problemMessage } from '../core/problem-message';
 import { CATEGORIES, Category } from '../shop/shop.service';
 import {
@@ -11,6 +11,7 @@ import {
   ProductDetails,
   ProductStatus,
 } from './admin-products.service';
+import { shrinkImage } from './shrink-image';
 
 @Component({
   selector: 'app-admin-product-edit',
@@ -104,7 +105,10 @@ export class AdminProductEdit {
     if (!file) {
       this.error.set('Choose an image first.');
     } else if (this.altText.valid) {
-      const request = this.products.addImage(product.id, file, this.altText.value);
+      const altText = this.altText.value;
+      const request = from(shrinkImage(file)).pipe(
+        switchMap((small) => this.products.addImage(product.id, small, altText)),
+      );
       this.runAndReload(product, request, 'Image added.', () => {
         this.altText.reset();
         input.value = '';
