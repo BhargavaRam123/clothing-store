@@ -1,0 +1,14 @@
+*
+!backend/.mvn
+!backend/mvnw
+!backend/pom.xml
+!backend/src
+!frontend
+frontend/node_modules
+frontend/dist
+frontend/.angular
+frontend/coverage
+frontend/e2e
+frontend/test-results
+frontend/playwright-report
+backend/src/test

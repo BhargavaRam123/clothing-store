@@ -1,0 +1,44 @@
+<p><a routerLink="/">All clothes</a></p>
+@if (state()?.product; as product) {
+  <article>
+    <div class="images">
+      @for (image of product.images; track image.url) {
+        <img [src]="image.url" [alt]="image.alt" />
+      }
+    </div>
+    <div>
+      <h1>{{ product.name }}</h1>
+      <p class="price">{{ product.pricePaise | rupees }}</p>
+      <p class="description">{{ product.description }}</p>
+
+      <h2 id="colour">Colour</h2>
+      <div class="choices" role="group" aria-labelledby="colour">
+        @for (option of colours(); track option) {
+          <button
+            type="button"
+            [attr.aria-pressed]="option === colour()"
+            (click)="colour.set(option)"
+          >
+            {{ option }}
+          </button>
+        }
+      </div>
+
+      <h2>Sizes</h2>
+      <ul class="choices">
+        @for (variant of sizes(); track variant.id) {
+          <li [class.sold-out]="!variant.inStock">
+            {{ variant.size }}
+            @if (!variant.inStock) {
+              (sold out)
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </article>
+} @else if (state()?.error; as error) {
+  <p class="error" role="alert">{{ error }}</p>
+} @else {
+  <p>Loading…</p>
+}

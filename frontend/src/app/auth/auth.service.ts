@@ -41,6 +41,11 @@ export class AuthService {
       .pipe(switchMap(() => this.login(registration.email, registration.password)));
   }
 
+  /** The server has already ended the session. */
+  forget(): void {
+    this.current.set(null);
+  }
+
   /** Refreshing afterwards also fetches a new CSRF cookie for the next login. */
   logout(): Observable<User | null> {
     return this.http.post('/api/v1/auth/logout', null).pipe(switchMap(() => this.refresh()));

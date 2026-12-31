@@ -1,0 +1,134 @@
+<p><a routerLink="/admin">All products</a></p>
+<h1>{{ isNew ? 'New product' : (product()?.name ?? 'Product') }}</h1>
+<p role="status">{{ message() }}</p>
+<p class="error" role="alert">{{ error() }}</p>
+
+@if (isNew || product()) {
+  <form id="details" [formGroup]="details" (ngSubmit)="save()" novalidate>
+    <label for="name">Name</label>
+    <input id="name" formControlName="name" />
+    @if (details.controls.name.touched && details.controls.name.invalid) {
+      <p class="error">Enter a name, up to 120 characters.</p>
+    }
+
+    <label for="description">Description</label>
+    <textarea id="description" formControlName="description" rows="5"></textarea>
+    @if (details.controls.description.touched && details.controls.description.invalid) {
+      <p class="error">Enter a description, up to 4,000 characters.</p>
+    }
+
+    <label for="category">Category</label>
+    <select id="category" formControlName="category">
+      @for (category of categories | keyvalue; track category.key) {
+        <option [value]="category.key">{{ category.value }}</option>
+      }
+    </select>
+
+    <label for="rupees">Price in rupees</label>
+    <input id="rupees" type="number" formControlName="rupees" min="1" step="0.01" />
+    @if (details.controls.rupees.touched && details.controls.rupees.invalid) {
+      <p class="error">Enter a price from ₹1 to ₹10,00,000.</p>
+    }
+
+    <button type="submit" [disabled]="busy()">{{ isNew ? 'Create draft' : 'Save details' }}</button>
+  </form>
+}
+
+@if (product(); as product) {
+  <section aria-labelledby="sizes-heading">
+    <h2 id="sizes-heading">Sizes and stock</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Size</th>
+          <th scope="col">Colour</th>
+          <th scope="col">Stock</th>
+          <th scope="col">Add or remove</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of product.variants; track item.id) {
+          <tr>
+            <td>{{ item.size }}</td>
+            <td>{{ item.colour }}</td>
+            <td>{{ item.stock }}</td>
+            <td>
+              <input
+                #change
+                type="number"
+                step="1"
+                [attr.aria-label]="'Stock change for ' + item.size + ' ' + item.colour"
+              />
+              <button
+                type="button"
+                [disabled]="busy()"
+                (click)="changeStock(product, item.id, change)"
+              >
+                Apply
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">No sizes yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <form id="variant" [formGroup]="variant" (ngSubmit)="addVariant(product)" novalidate>
+      <label for="size">Size</label>
+      <input id="size" formControlName="size" />
+      <label for="colour">Colour</label>
+      <input id="colour" formControlName="colour" />
+      <label for="stock">Stock</label>
+      <input id="stock" type="number" formControlName="stock" min="0" step="1" />
+      @if (variant.touched && variant.invalid) {
+        <p class="error">Enter a size such as M or 32, a colour, and stock of 0 or more.</p>
+      }
+      <button type="submit" [disabled]="busy()">Add size</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="images-heading">
+    <h2 id="images-heading">Images</h2>
+    <ul class="images">
+      @for (image of product.images; track image.id) {
+        <li>
+          <img [src]="image.url" [alt]="image.alt" />
+          <button
+            type="button"
+            [disabled]="busy()"
+            [attr.aria-label]="'Remove image: ' + image.alt"
+            (click)="deleteImage(product, image.id)"
+          >
+            Remove
+          </button>
+        </li>
+      }
+    </ul>
+    <form id="image" (submit)="$event.preventDefault(); addImage(product, file)">
+      <label for="file">JPEG or PNG, up to 10 MB</label>
+      <input id="file" #file type="file" accept="image/jpeg,image/png" />
+      <label for="altText">Describe the image for people who can't see it</label>
+      <input id="altText" [formControl]="altText" />
+      @if (altText.touched && altText.invalid) {
+        <p class="error">Enter a description, up to 200 characters.</p>
+      }
+      <button type="submit" [disabled]="busy()">Add image</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="status-heading">
+    <h2 id="status-heading">Status: {{ product.status | titlecase }}</h2>
+    @if (product.status === 'ACTIVE') {
+      <p><a [routerLink]="['/products', product.slug]">See it in the shop</a></p>
+      <button type="button" [disabled]="busy()" (click)="setStatus(product, 'ARCHIVED')">
+        Archive
+      </button>
+    } @else {
+      <button type="button" [disabled]="busy()" (click)="setStatus(product, 'ACTIVE')">
+        Publish
+      </button>
+    }
+  </section>
+}

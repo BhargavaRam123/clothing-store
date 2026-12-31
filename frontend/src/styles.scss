@@ -24,3 +24,20 @@ button {
 .error {
   color: #b00020;
 }
+
+select,
+textarea {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 1rem 0.5rem 0;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}

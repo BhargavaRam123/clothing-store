@@ -1,0 +1,48 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { catchError, map, of, switchMap, tap } from 'rxjs';
+import { RupeesPipe } from '../core/rupees.pipe';
+import { Product, ShopService } from './shop.service';
+
+interface State {
+  product?: Product;
+  error?: string;
+}
+
+@Component({
+  selector: 'app-product-page',
+  imports: [RouterLink, RupeesPipe],
+  templateUrl: './product-page.html',
+  styleUrl: './product-page.scss',
+})
+export class ProductPage {
+  private readonly shop = inject(ShopService);
+
+  protected readonly colour = signal('');
+  protected readonly state = toSignal(
+    inject(ActivatedRoute).paramMap.pipe(
+      // Errors are handled per product, so the page keeps working for the next one.
+      switchMap((params) =>
+        this.shop.product(params.get('slug')!).pipe(
+          tap((product) => this.colour.set(product.variants[0]?.colour ?? '')),
+          map((product): State => ({ product })),
+          catchError((error: unknown) => of<State>({ error: loadError(error) })),
+        ),
+      ),
+    ),
+  );
+  protected readonly colours = computed(() => [
+    ...new Set(this.state()?.product?.variants.map((variant) => variant.colour)),
+  ]);
+  protected readonly sizes = computed(
+    () => this.state()?.product?.variants.filter((v) => v.colour === this.colour()) ?? [],
+  );
+}
+
+function loadError(error: unknown): string {
+  return error instanceof HttpErrorResponse && error.status === 404
+    ? 'This product is no longer available.'
+    : "We couldn't load this product. Please try again in a few minutes.";
+}

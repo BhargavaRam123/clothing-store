@@ -34,9 +34,11 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
     private static final RequestMatcher REGISTER = post(SecurityConfig.REGISTER_PATH);
 
     private final RateLimiter limiter;
+    private final String clientIpHeader;
 
-    AuthRateLimitFilter(RateLimiter limiter) {
+    AuthRateLimitFilter(RateLimiter limiter, String clientIpHeader) {
         this.limiter = limiter;
+        this.clientIpHeader = clientIpHeader;
     }
 
     @Override
@@ -52,7 +54,7 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
     }
 
     private Optional<Duration> requiredWait(HttpServletRequest request) {
-        var ip = request.getRemoteAddr();
+        var ip = clientIp(request);
         if (REGISTER.matches(request)) {
             return limiter.attempt(REGISTER_PER_IP, ip);
         }
@@ -68,6 +70,12 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
                 .map(Supplier::get)
                 .flatMap(Optional::stream)
                 .findFirst();
+    }
+
+    /** Behind a proxy every connection comes from the proxy, so the visitor's address is in a header. */
+    private String clientIp(HttpServletRequest request) {
+        var fromProxy = clientIpHeader.isBlank() ? null : request.getHeader(clientIpHeader);
+        return fromProxy == null ? request.getRemoteAddr() : fromProxy;
     }
 
     private static RequestMatcher post(String path) {

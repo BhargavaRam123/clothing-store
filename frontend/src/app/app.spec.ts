@@ -1,12 +1,13 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { NEVER, of } from 'rxjs';
+import { of } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AuthService, User } from './auth/auth.service';
-import { HealthService } from './core/health.service';
 
 const customer: User = { fullName: 'Asha Rao', email: 'asha@example.com', role: 'CUSTOMER' };
 const admin: User = { ...customer, role: 'ADMIN' };
@@ -22,7 +23,8 @@ describe('App', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
-        { provide: HealthService, useValue: { isUp: () => NEVER } },
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: AuthService, useValue: auth },
       ],
     });
@@ -65,6 +67,9 @@ describe('App', () => {
     ['/admin', null, '/login'],
     ['/admin', customer, '/'],
     ['/admin', admin, '/admin'],
+    ['/products/linen-shirt-1', null, '/products/linen-shirt-1'],
+    ['/admin/products/new', customer, '/'],
+    ['/admin/products/new', admin, '/admin/products/new'],
   ])('opening %s as %o ends at %s', async (url, signedIn, expected) => {
     user.set(signedIn);
     await RouterTestingHarness.create(url);

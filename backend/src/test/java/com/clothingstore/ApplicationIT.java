@@ -41,7 +41,7 @@ class ApplicationIT {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/v1/does-not-exist", "/api/env", "/api/heapdump", "/login", "/"})
+    @ValueSource(strings = {"/api/v1/does-not-exist", "/api/env", "/api/heapdump", "/api"})
     void everythingNotListedAsPublicNeedsALogin(String path) {
         assertThat(mvc.get().uri(path))
                 .hasStatus(HttpStatus.UNAUTHORIZED)
