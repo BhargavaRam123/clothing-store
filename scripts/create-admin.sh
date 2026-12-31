@@ -7,12 +7,21 @@ cd "$(dirname "$0")/.."
 ask() { [ -n "${!1:-}" ] || read -rp "$2: " "$1"; export "${1?}"; }
 ask_secret() { [ -n "${!1:-}" ] || { read -rsp "$2 (not shown): " "$1"; echo; }; export "${1?}"; }
 
-ask DB_HOST "Database host (Supabase session pooler)"
+# Database settings come from this private file if it exists. Only you should be able to read it.
+settings="${STORE_SETTINGS:-$HOME/.clothing-store/production.env}"
+if [ -z "${DB_URL:-}" ] && [ -f "$settings" ]; then
+  for name in DB_URL DB_USERNAME DB_PASSWORD; do
+    declare -x "$name=$(tr -d '\r' < "$settings" | sed -n "s/^$name=//p")"
+  done
+fi
+if [ -z "${DB_URL:-}" ]; then
+  ask DB_HOST "Database host (Supabase session pooler)"
+  export DB_URL="jdbc:postgresql://$DB_HOST:${DB_PORT:-5432}/postgres?sslmode=${DB_SSLMODE:-require}"
+fi
 ask DB_USERNAME "Database user (looks like postgres.abcdefgh)"
 ask_secret DB_PASSWORD "Database password"
 ask STORE_SETUP_ADMIN_EMAIL "Email for your admin account"
 ask_secret STORE_SETUP_ADMIN_PASSWORD "New password for your admin account, 12 characters or more"
-export DB_URL="jdbc:postgresql://$DB_HOST:${DB_PORT:-5432}/postgres?sslmode=${DB_SSLMODE:-require}"
 export DB_SCHEMA=store
 
 echo "Building the app. The first time takes a few minutes."
