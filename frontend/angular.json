@@ -30,7 +30,11 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "@fontsource-variable/anek-latin/wdth.css",
+              "@fontsource-variable/anek-devanagari/wdth.css",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {

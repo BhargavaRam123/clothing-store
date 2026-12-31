@@ -57,7 +57,7 @@ test('an admin publishes a shirt and a visitor finds it', async ({ page, browser
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto('/');
   await visitor.getByLabel('Search').fill(name);
-  await visitor.getByRole('button', { name: 'Show' }).click();
+  await visitor.getByRole('button', { name: 'Search' }).click();
   await visitor.getByRole('link', { name }).click();
   await expect(visitor.getByRole('heading', { name })).toBeVisible();
   await expect(visitor.getByText('₹1,499.50')).toBeVisible();

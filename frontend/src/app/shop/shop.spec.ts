@@ -57,7 +57,9 @@ describe('ProductList', () => {
     await harness.fixture.whenStable();
   };
   const answerFilters = () =>
-    http.expectOne('/api/v1/products/filters').flush({ sizes: ['L', 'M'], colours: ['Blue'] });
+    http
+      .expectOne('/api/v1/products/filters')
+      .flush({ categories: ['SHIRTS', 'JACKETS'], sizes: ['L', 'M'], colours: ['Blue'] });
 
   it('shows products with prices and marks sold-out ones', async () => {
     await open('/');
@@ -65,12 +67,12 @@ describe('ProductList', () => {
     expect(text()).toContain('Loading clothes');
     await answer('/api/v1/products', [shirt, hat]);
     expect(text()).toContain('2 items');
-    expect(page().querySelector('.products a')?.textContent).toMatch(/Linen Shirt\s*₹1,499\.00/);
+    expect(page().querySelector('.products a')?.textContent).toMatch(/Linen Shirt\s*₹1,499\s*$/);
     expect(text().match(/Sold out/g)).toHaveLength(1);
     expect(page().querySelector('.products a')?.getAttribute('href')).toBe(
       '/products/linen-shirt-1',
     );
-    expect(page().querySelectorAll('img')).toHaveLength(1);
+    expect(page().querySelectorAll('.products img')).toHaveLength(1);
   });
 
   it('puts the chosen filters in the address and starts again at page one', async () => {
@@ -105,6 +107,37 @@ describe('ProductList', () => {
     expect(shown).toEqual(links);
   });
 
+  it('welcomes visitors on the front page only', async () => {
+    await open('/');
+    answerFilters();
+    await answer('/api/v1/products', [shirt]);
+    expect(text()).toContain('See the clothes');
+    expect(text()).toContain('All clothes');
+  });
+
+  it('marks the chosen category and offers only categories with products', async () => {
+    await open('/?category=JACKETS');
+    answerFilters();
+    await answer('/api/v1/products?category=JACKETS', [shirt]);
+    const links = [...page().querySelectorAll('.categories a')];
+    expect(links.map((link) => link.textContent)).toEqual(['All', 'Shirts', 'Jackets']);
+    expect(page().querySelector('[aria-current]')?.textContent).toBe('Jackets');
+    expect(page().querySelector('h2')?.textContent).toBe('Jackets');
+    expect(text()).not.toContain('See the clothes');
+  });
+
+  it('applies a size as soon as it is chosen and keeps the category', async () => {
+    await open('/?category=SHIRTS');
+    answerFilters();
+    await answer('/api/v1/products?category=SHIRTS', [shirt]);
+    const size = page().querySelector<HTMLSelectElement>('[formControlName=size]')!;
+    size.value = 'L';
+    size.dispatchEvent(new Event('change'));
+    await harness.fixture.whenStable();
+    await answer('/api/v1/products?category=SHIRTS&size=L', [shirt]);
+    expect(TestBed.inject(Router).url).toBe('/?category=SHIRTS&size=L');
+  });
+
   it('explains when the shop cannot be reached', async () => {
     await open('/');
     http.expectOne('/api/v1/products/filters').error(new ProgressEvent('error'));
@@ -125,7 +158,7 @@ describe('ProductPage', () => {
     variants: [
       { id: '1', size: 'M', colour: 'Blue', inStock: true },
       { id: '2', size: 'L', colour: 'Blue', inStock: false },
-      { id: '3', size: 'S', colour: 'White', inStock: true },
+      { id: '3', size: 'FREE', colour: 'White', inStock: true },
     ],
   };
   const sizes = () =>
@@ -135,12 +168,12 @@ describe('ProductPage', () => {
     await open('/products/linen-shirt-1');
     http.expectOne('/api/v1/products/linen-shirt-1').flush(product);
     await harness.fixture.whenStable();
-    expect(text()).toContain('₹1,499.00');
+    expect(text()).toContain('₹1,499');
     expect(sizes()).toEqual(['M', 'L (sold out)']);
 
     page().querySelectorAll<HTMLButtonElement>('.choices button')[1].click();
     await harness.fixture.whenStable();
-    expect(sizes()).toEqual(['S']);
+    expect(sizes()).toEqual(['One size']);
   });
 
   it.each([

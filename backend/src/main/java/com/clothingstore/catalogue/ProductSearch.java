@@ -23,7 +23,7 @@ class ProductSearch {
 
     record AdminRow(UUID id, String name, Category category, long pricePaise, ProductStatus status, long stock) {}
 
-    record Filters(List<String> sizes, List<String> colours) {}
+    record Filters(List<Category> categories, List<String> sizes, List<String> colours) {}
 
     record Query(String text, Category category, String size, String colour) {}
 
@@ -101,9 +101,18 @@ class ProductSearch {
         return new Page<>(items, page, pageSize, total);
     }
 
-    /** Sizes and colours that can be bought right now. */
+    /** Categories with something to see, and the sizes and colours that can be bought right now. */
     Filters filters() {
-        return new Filters(available("v.size"), available("initcap(v.colour)"));
+        var categories = jdbc
+                .sql("select distinct category from product where status = 'ACTIVE'")
+                .query((row, i) -> Category.valueOf(row.getString("category")))
+                .stream()
+                .sorted()
+                .toList();
+        return new Filters(
+                categories,
+                available("v.size").stream().sorted(SizeOrder.NATURAL).toList(),
+                available("initcap(v.colour)"));
     }
 
     private List<String> available(String column) {

@@ -1,0 +1,492 @@
+[
+  {
+    "details": {
+      "name": "Floral Maxi Dress",
+      "description": "A long, floaty dress in soft pink with a small floral print. Full sleeves, a gathered waist and plenty of movement.",
+      "category": "DRESSES",
+      "pricePaise": 289900
+    },
+    "image": "pink-floral-maxi-dress.jpg",
+    "altText": "Pink floral maxi dress worn in a sunlit archway",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "Pink",
+        "stock": 6
+      },
+      {
+        "size": "M",
+        "colour": "Pink",
+        "stock": 9
+      },
+      {
+        "size": "L",
+        "colour": "Pink",
+        "stock": 7
+      },
+      {
+        "size": "XL",
+        "colour": "Pink",
+        "stock": 3
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Washed Denim Jacket",
+      "description": "The jacket that goes over everything. Soft washed denim that sits well over a shirt or a hoodie.",
+      "category": "JACKETS",
+      "pricePaise": 249900
+    },
+    "image": "denim-jacket.jpg",
+    "altText": "Washed denim jacket worn by the sea",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "Blue",
+        "stock": 4
+      },
+      {
+        "size": "M",
+        "colour": "Blue",
+        "stock": 8
+      },
+      {
+        "size": "L",
+        "colour": "Blue",
+        "stock": 8
+      },
+      {
+        "size": "XL",
+        "colour": "Blue",
+        "stock": 5
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Red Check Shirt",
+      "description": "Bold red and blue checks with a neat fit across the shoulders. Wear it buttoned up or open over a T-shirt.",
+      "category": "SHIRTS",
+      "pricePaise": 129900
+    },
+    "image": "check-shirt.jpg",
+    "altText": "Red and blue check shirt seen from the back",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "Red",
+        "stock": 5
+      },
+      {
+        "size": "M",
+        "colour": "Red",
+        "stock": 10
+      },
+      {
+        "size": "L",
+        "colour": "Red",
+        "stock": 12
+      },
+      {
+        "size": "XL",
+        "colour": "Red",
+        "stock": 6
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Khaki Joggers",
+      "description": "Smart enough for lunch, soft enough for the sofa. Tapered legs with gathered cuffs.",
+      "category": "TROUSERS",
+      "pricePaise": 159900
+    },
+    "image": "khaki-joggers.jpg",
+    "altText": "Khaki joggers worn with white trainers",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "Khaki",
+        "stock": 7
+      },
+      {
+        "size": "M",
+        "colour": "Khaki",
+        "stock": 9
+      },
+      {
+        "size": "L",
+        "colour": "Khaki",
+        "stock": 9
+      },
+      {
+        "size": "XL",
+        "colour": "Khaki",
+        "stock": 4
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Everyday T-shirt",
+      "description": "The one you reach for first. A regular fit and a round neck, in colours that work together.",
+      "category": "T_SHIRTS",
+      "pricePaise": 49900
+    },
+    "image": "colour-tshirts.jpg",
+    "altText": "Folded T-shirts stacked in bright colours",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "Yellow",
+        "stock": 8
+      },
+      {
+        "size": "M",
+        "colour": "Yellow",
+        "stock": 10
+      },
+      {
+        "size": "L",
+        "colour": "Yellow",
+        "stock": 6
+      },
+      {
+        "size": "XL",
+        "colour": "Yellow",
+        "stock": 0
+      },
+      {
+        "size": "S",
+        "colour": "Crimson",
+        "stock": 9
+      },
+      {
+        "size": "M",
+        "colour": "Crimson",
+        "stock": 12
+      },
+      {
+        "size": "L",
+        "colour": "Crimson",
+        "stock": 10
+      },
+      {
+        "size": "XL",
+        "colour": "Crimson",
+        "stock": 5
+      },
+      {
+        "size": "S",
+        "colour": "Emerald",
+        "stock": 4
+      },
+      {
+        "size": "M",
+        "colour": "Emerald",
+        "stock": 7
+      },
+      {
+        "size": "L",
+        "colour": "Emerald",
+        "stock": 7
+      },
+      {
+        "size": "XL",
+        "colour": "Emerald",
+        "stock": 3
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Black Biker Jacket",
+      "description": "Quilted shoulders, a wide collar and an off-centre zip. It looks better every year.",
+      "category": "JACKETS",
+      "pricePaise": 499900
+    },
+    "image": "biker-jacket.jpg",
+    "altText": "Black biker jacket worn over a cream jumper",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "Black",
+        "stock": 2
+      },
+      {
+        "size": "M",
+        "colour": "Black",
+        "stock": 4
+      },
+      {
+        "size": "L",
+        "colour": "Black",
+        "stock": 3
+      },
+      {
+        "size": "XL",
+        "colour": "Black",
+        "stock": 0
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Crisp White Shirt",
+      "description": "A clean white shirt with a hidden button placket. For interviews, weddings and every day between.",
+      "category": "SHIRTS",
+      "pricePaise": 149900
+    },
+    "image": "white-shirt.jpg",
+    "altText": "Crisp white shirt being buttoned up",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "White",
+        "stock": 10
+      },
+      {
+        "size": "M",
+        "colour": "White",
+        "stock": 14
+      },
+      {
+        "size": "L",
+        "colour": "White",
+        "stock": 12
+      },
+      {
+        "size": "XL",
+        "colour": "White",
+        "stock": 8
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Navy Blossom Dress",
+      "description": "Tiny pale flowers scattered over deep navy. Fitted at the waist with a full skirt.",
+      "category": "DRESSES",
+      "pricePaise": 189900
+    },
+    "image": "navy-floral-dress.jpg",
+    "altText": "Navy dress with a small floral print",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "Navy",
+        "stock": 5
+      },
+      {
+        "size": "M",
+        "colour": "Navy",
+        "stock": 6
+      },
+      {
+        "size": "L",
+        "colour": "Navy",
+        "stock": 4
+      },
+      {
+        "size": "XL",
+        "colour": "Navy",
+        "stock": 2
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Indigo Straight Jeans",
+      "description": "Straight-cut jeans in washed indigo with five pockets. Made to be worn hard.",
+      "category": "TROUSERS",
+      "pricePaise": 199900
+    },
+    "image": "indigo-jeans.jpg",
+    "altText": "Close view of washed indigo jeans",
+    "variants": [
+      {
+        "size": "30",
+        "colour": "Indigo",
+        "stock": 6
+      },
+      {
+        "size": "32",
+        "colour": "Indigo",
+        "stock": 11
+      },
+      {
+        "size": "34",
+        "colour": "Indigo",
+        "stock": 9
+      },
+      {
+        "size": "36",
+        "colour": "Indigo",
+        "stock": 5
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Fine Stripe Shirt",
+      "description": "Thin dark stripes on white, with a relaxed shoulder. Light and easy in the heat.",
+      "category": "SHIRTS",
+      "pricePaise": 139900
+    },
+    "image": "pinstripe-shirt.jpg",
+    "altText": "White shirt with fine dark stripes",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "White Stripe",
+        "stock": 6
+      },
+      {
+        "size": "M",
+        "colour": "White Stripe",
+        "stock": 8
+      },
+      {
+        "size": "L",
+        "colour": "White Stripe",
+        "stock": 8
+      },
+      {
+        "size": "XL",
+        "colour": "White Stripe",
+        "stock": 3
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Classic White T-shirt",
+      "description": "A plain white T-shirt that is anything but boring. Straight fit and short sleeves.",
+      "category": "T_SHIRTS",
+      "pricePaise": 59900
+    },
+    "image": "white-tshirt.jpg",
+    "altText": "Plain white T-shirt seen from the back",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "White",
+        "stock": 12
+      },
+      {
+        "size": "M",
+        "colour": "White",
+        "stock": 15
+      },
+      {
+        "size": "L",
+        "colour": "White",
+        "stock": 14
+      },
+      {
+        "size": "XL",
+        "colour": "White",
+        "stock": 9
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Off-shoulder Summer Dress",
+      "description": "A loose white dress with wide sleeves that sit off the shoulder. Pack it for the coast.",
+      "category": "DRESSES",
+      "pricePaise": 219900
+    },
+    "image": "white-summer-dress.jpg",
+    "altText": "White off-shoulder dress worn outdoors",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "White",
+        "stock": 3
+      },
+      {
+        "size": "M",
+        "colour": "White",
+        "stock": 5
+      },
+      {
+        "size": "L",
+        "colour": "White",
+        "stock": 4
+      },
+      {
+        "size": "XL",
+        "colour": "White",
+        "stock": 0
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Wide Stripe Top",
+      "description": "Broad navy and white stripes. Pair it with jeans and sunglasses and you are done.",
+      "category": "T_SHIRTS",
+      "pricePaise": 79900
+    },
+    "image": "striped-tshirt.jpg",
+    "altText": "Navy and white striped top with sunglasses",
+    "variants": [
+      {
+        "size": "S",
+        "colour": "Navy",
+        "stock": 7
+      },
+      {
+        "size": "M",
+        "colour": "Navy",
+        "stock": 8
+      },
+      {
+        "size": "L",
+        "colour": "Navy",
+        "stock": 5
+      },
+      {
+        "size": "XL",
+        "colour": "Navy",
+        "stock": 2
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Blue Crochet Scarf",
+      "description": "An open crochet scarf in two shades of blue, finished with a long fringe.",
+      "category": "ACCESSORIES",
+      "pricePaise": 89900
+    },
+    "image": "blue-crochet-scarf.jpg",
+    "altText": "Blue crochet scarf with a fringe",
+    "variants": [
+      {
+        "size": "FREE",
+        "colour": "Blue",
+        "stock": 8
+      }
+    ]
+  },
+  {
+    "details": {
+      "name": "Patterned Woven Scarf",
+      "description": "Rows of small geometric shapes in red, gold and black, with a thick fringe at each end.",
+      "category": "ACCESSORIES",
+      "pricePaise": 109900
+    },
+    "image": "woven-scarf.jpg",
+    "altText": "Colourful woven scarf with geometric patterns",
+    "variants": [
+      {
+        "size": "FREE",
+        "colour": "Multicolour",
+        "stock": 6
+      }
+    ]
+  }
+]

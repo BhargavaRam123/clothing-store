@@ -41,6 +41,7 @@ export interface Product {
 }
 
 export interface Filters {
+  categories: Category[];
   sizes: string[];
   colours: string[];
 }

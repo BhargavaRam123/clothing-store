@@ -4,7 +4,7 @@ import { RupeesPipe } from './rupees.pipe';
 
 describe('RupeesPipe', () => {
   it.each([
-    [149900, '₹1,499.00'],
+    [149900, '₹1,499'],
     [12345678, '₹1,23,456.78'],
     [1, '₹0.01'],
   ])('shows %i paise as %s', (paise, text) => {
