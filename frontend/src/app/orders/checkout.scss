@@ -9,6 +9,14 @@ form {
   max-width: 32rem;
 }
 
+.notice {
+  margin-bottom: 1.5rem;
+  padding: 0.875rem 1rem;
+  background: var(--mist);
+  border-left: 4px solid var(--marigold);
+  font-weight: 600;
+}
+
 .summary {
   padding: 1.5rem;
   background: var(--mist);

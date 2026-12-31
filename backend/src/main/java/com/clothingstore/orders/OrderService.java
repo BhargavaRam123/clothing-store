@@ -48,7 +48,7 @@ class OrderService implements Orders {
                 .mapToLong(line -> line.unitPricePaise() * line.quantity())
                 .sum();
         var ready = !lines.isEmpty() && lines.stream().allMatch(line -> line.problem() == null);
-        return new Quote(lines, total, ready, properties.open());
+        return new Quote(lines, total, ready, properties.open(), properties.notice());
     }
 
     /**

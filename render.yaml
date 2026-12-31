@@ -30,6 +30,12 @@ services:
         sync: false
       - key: STORE_IMAGES_SECRET_KEY
         sync: false
+      # Razorpay runs in test mode, so people can try everything but no money moves. Before using live keys,
+      # remove the notice and read the known limits in docs/05-payments.md.
+      - key: STORE_ORDERS_OPEN
+        value: "true"
+      - key: STORE_ORDERS_NOTICE
+        value: "This is a test shop. No real money is taken and nothing is delivered, so please use a made-up address."
       # Render's network sets this header, so visitors cannot forge it. Never set it on a host that does not.
       - key: STORE_SECURITY_CLIENT_IP_HEADER
         value: CF-Connecting-IP

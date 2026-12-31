@@ -239,13 +239,14 @@ class OrdersIT {
     @Test
     void nothingCanBeOrderedWhileOrderingIsClosed() {
         var shirt = variant("Shirt", PRICE, 5);
-        var closed =
-                new OrderService(orders, stock, new OrderProperties(false, Duration.ofMinutes(15)), Clock.systemUTC());
+        var closed = new OrderService(
+                orders, stock, new OrderProperties(false, Duration.ofMinutes(15), "Only a test"), Clock.systemUTC());
         var cart = List.of(new CartItem(shirt, 1));
         var address = new Address("A", "9876543210", "1", "", "B", "Goa", "403001");
         assertThatThrownBy(() -> closed.place(asha.getId(), UUID.randomUUID(), cart, address, PRICE))
                 .isInstanceOf(ConflictException.class);
         assertThat(closed.quote(cart).orderingOpen()).isFalse();
+        assertThat(closed.quote(cart).notice()).isEqualTo("Only a test");
         assertThat(stockOf(shirt)).isEqualTo(5);
     }
 

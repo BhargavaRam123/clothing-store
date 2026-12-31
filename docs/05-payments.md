@@ -1,6 +1,6 @@
 # Phase 5: payments
 
-**Not tested against the real Razorpay yet.** Razorpay asks for a PAN before giving out test keys, so this was built against a stand-in (`dev/razorpay/server.mjs`) that follows their documentation. Until it has run with real test keys, treat it as unproven. The steps are below.
+**Tested with the real Razorpay in test mode on 1 January 2027:** a payment, a declined payment, an automatic refund of a cancelled order, and a signed webhook reaching the live site. The payment window was not blocked by our security policy. Automated tests and local development use a stand-in (`dev/razorpay/server.mjs`) that follows Razorpay's documentation.
 
 **Card and UPI details never reach us.** Razorpay's own window collects them. We only learn that a payment happened.
 
@@ -20,13 +20,15 @@
 
 `docker compose --profile app up -d --build`, place an order, and use the pretend payment window to succeed, fail or close.
 
-## Switch it on online, once you have real test keys
+## How it was switched on online
 
 1. In Razorpay's Test Mode, create an API key and a webhook for `https://<your site>/api/v1/webhooks/razorpay` with the events `payment.captured` and `payment.failed`. Choose a long random webhook secret.
 2. In Render, under **Environment**, set `STORE_PAYMENTS_RAZORPAY_KEY_ID`, `STORE_PAYMENTS_RAZORPAY_KEY_SECRET` and `STORE_PAYMENTS_RAZORPAY_WEBHOOK_SECRET`.
 3. Set `STORE_SECURITY_PAYMENT_ORIGINS` to `https://checkout.razorpay.com https://api.razorpay.com https://lumberjack.razorpay.com`. Razorpay does not document this list, so watch the browser console for blocked addresses.
 4. Pay with a [test method](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/), for example the UPI ID `success@razorpay`. Check success, failure, closing the window, and a refund.
-5. Only then set `STORE_ORDERS_OPEN` to `true`.
+5. Only then set `STORE_ORDERS_OPEN` to `true` in `render.yaml`. The live site shows `STORE_ORDERS_NOTICE` at checkout, so nobody mistakes it for a real shop.
+
+Replacing the API key in Razorpay switches the old one off at once. Update both key settings in Render straight away, or customers see "Payments are not available right now".
 
 Never use live keys before the known limits below are solved.
 

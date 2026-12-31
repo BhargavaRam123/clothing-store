@@ -2,6 +2,9 @@
 @if (quote(); as quote) {
   <div class="layout">
     <form [formGroup]="form" (ngSubmit)="submit(quote)" novalidate>
+      @if (quote.notice) {
+        <p class="notice" role="note">{{ quote.notice }}</p>
+      }
       <h2>Where should we deliver?</h2>
 
       <label for="recipient">Full name</label>

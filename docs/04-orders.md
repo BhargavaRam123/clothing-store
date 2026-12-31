@@ -21,7 +21,7 @@
 **Mutation testing checks the tests.** A tool makes small deliberate mistakes in the order code, such as turning "at least" into "more than", and reruns the tests. Any mistake that goes unnoticed is a gap. The first run scored 78% and led to several new tests; it now has to stay above 80%.
 
 ## Known limits
-- **Ordering is closed on the live site** (`store.orders.open`) until payments work in phase 5. The cart can be used, but not checked out.
+- Ordering on the live site uses test payments. `store.orders.open` closes it, and the cart then still works.
 - The free server sleeps when nobody visits, and then the clean-up job sleeps too. Expired orders are released shortly after it wakes.
 - A person can hold at most 3 unpaid orders, so nobody can reserve the whole shop.
 - Delivery is free and only within India. There are no returns or refunds yet.
