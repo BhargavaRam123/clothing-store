@@ -1,5 +1,6 @@
 <div class="panel">
   <h1>Log in</h1>
+  <app-google-button />
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <label for="email">Email</label>
     <input id="email" type="email" formControlName="email" autocomplete="username" />

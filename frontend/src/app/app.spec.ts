@@ -19,7 +19,12 @@ describe('App', () => {
   beforeEach(() => {
     user.set(null);
     logout.mockClear();
-    const auth = { user, isAdmin: computed(() => user()?.role === 'ADMIN'), logout };
+    const auth = {
+      user,
+      googleLogin: signal(false),
+      isAdmin: computed(() => user()?.role === 'ADMIN'),
+      logout,
+    };
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),

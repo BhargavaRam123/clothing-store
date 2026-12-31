@@ -177,3 +177,27 @@ test('a customer signs up, stays logged in, cannot open the admin area, and logs
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page.getByText('Hi, Asha Rao')).toBeVisible();
 });
+
+test('a visitor continues with Google and lands where they were going', async ({ page }) => {
+  const email = `google-${Date.now()}@gmail.com`;
+  await page.goto('/orders');
+  await page.getByRole('link', { name: 'Continue with Google' }).click();
+  await expect(page.getByRole('heading', { name: 'Pretend Google' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
+
+  await page.goto('/orders');
+  await page.getByRole('link', { name: 'Continue with Google' }).click();
+  await page.getByLabel('Name').fill('Ravi Kumar');
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL('/orders');
+  await expect(page.getByText('Hi, Ravi Kumar')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText('Hi, Ravi Kumar')).toBeVisible();
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible();
+  await login(page, email, 'some-long-password');
+  await expect(page.getByRole('alert')).toContainText('incorrect');
+});

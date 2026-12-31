@@ -7,7 +7,7 @@ Angular storefront and admin area, Spring Boot API, PostgreSQL. Payments through
 Needs Java 21, Node 26 and Docker Desktop.
 
 ```sh
-docker compose up -d                                             # database, image storage and pretend payments
+docker compose up -d                                             # database, image storage, and pretend Google and payments
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # API on :8080
 cd frontend && npm ci && npm start                               # site on :4200
 ```

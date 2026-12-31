@@ -27,6 +27,17 @@ services:
       - image-data:/s3mockroot
     ports:
       - "127.0.0.1:9090:9090"
+  # Pretends to be Google; see dev/google/server.mjs.
+  google:
+    image: node:26-alpine
+    command: ["node", "/app/server.mjs"]
+    environment:
+      CLIENT_ID: stand-in-client
+      CLIENT_SECRET: stand-in-secret
+    ports:
+      - "127.0.0.1:9092:9092"
+    volumes:
+      - ./dev/google:/app:ro
   # Pretends to be Razorpay; see dev/razorpay/server.mjs.
   razorpay:
     image: node:26-alpine
@@ -49,6 +60,9 @@ services:
       DB_URL: jdbc:postgresql://db:5432/clothing_store
       STORE_IMAGES_ENDPOINT: http://images:9090
       STORE_PAYMENTS_RAZORPAY_BASE_URL: http://razorpay:9091
+      # The browser reaches the stand-in on localhost, the backend by its name.
+      STORE_GOOGLE_TOKEN_URI: http://google:9092/token
+      STORE_GOOGLE_KEYS_URI: http://google:9092/certs
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -57,6 +71,8 @@ services:
       images:
         condition: service_started
       razorpay:
+        condition: service_started
+      google:
         condition: service_started
 volumes:
   db-data:

@@ -45,7 +45,7 @@ class AuthIT {
         assertThat(browser.login(email.toUpperCase(Locale.ROOT), PASSWORD)).hasStatus(HttpStatus.NO_CONTENT);
 
         assertThat(browser.get("/api/v1/auth/session")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
-                        {"user": {"fullName": "Asha Rao", "email": "%s", "role": "CUSTOMER"}}""".formatted(
+                        {"user": {"fullName": "Asha Rao", "email": "%s", "role": "CUSTOMER"}, "googleLogin": true}""".formatted(
                         email));
     }
 

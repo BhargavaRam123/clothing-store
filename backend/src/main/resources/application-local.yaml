@@ -14,6 +14,13 @@ server:
         secure: false
 
 store:
+  # The stand-in in dev/google. These are not real keys.
+  google:
+    client-id: stand-in-client
+    client-secret: stand-in-secret
+    authorization-uri: http://localhost:9092/authorize
+    token-uri: http://localhost:9092/token
+    keys-uri: http://localhost:9092/certs
   security:
     payment-origins: http://localhost:9091
   # The stand-in in dev/razorpay. These are not real keys.
