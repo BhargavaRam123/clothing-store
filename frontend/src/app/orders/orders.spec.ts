@@ -27,7 +27,13 @@ const line: QuoteLine = {
   maxQuantity: 3,
   problem: null,
 };
-const quote: Quote = { lines: [line], totalPaise: 299800, ready: true, orderingOpen: true };
+const quote: Quote = {
+  lines: [line],
+  totalPaise: 299800,
+  ready: true,
+  orderingOpen: true,
+  notice: '',
+};
 const order: Order = {
   number: 'CS-7K3M9QXB',
   status: 'AWAITING_PAYMENT',
@@ -203,6 +209,16 @@ describe('Checkout', () => {
     });
     expect(url()).toBe('/orders/CS-7K3M9QXB');
     expect(localStorage.getItem('cart')).toBe('[]');
+  });
+
+  it('shows a notice only when there is one', async () => {
+    await openCheckout();
+    expect(page().querySelector('[role=note]')).toBeNull();
+    TestBed.resetTestingModule();
+    fillCart(inCart);
+    await open('/checkout');
+    await answer('POST', '/api/v1/cart/quote', { ...quote, notice: 'This is a test shop.' });
+    expect(page().querySelector('[role=note]')?.textContent).toBe('This is a test shop.');
   });
 
   it('uses the same key when the form is sent again, and keeps the cart', async () => {

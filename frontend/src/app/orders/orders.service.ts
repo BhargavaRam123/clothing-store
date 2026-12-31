@@ -33,6 +33,8 @@ export interface Quote {
   totalPaise: number;
   ready: boolean;
   orderingOpen: boolean;
+  /** Something every customer must know before ordering, or empty. */
+  notice: string;
 }
 
 export interface Address {

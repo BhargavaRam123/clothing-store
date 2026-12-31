@@ -3,8 +3,13 @@ package com.clothingstore.orders;
 import java.util.List;
 import java.util.UUID;
 
-/** What a cart costs right now. {@code ready} is false while any line has a problem. */
-record Quote(List<Line> lines, long totalPaise, boolean ready, boolean orderingOpen) {
+/**
+ * What a cart costs right now.
+ *
+ * @param ready false while any line has a problem
+ * @param notice something every customer must know before ordering, or empty
+ */
+record Quote(List<Line> lines, long totalPaise, boolean ready, boolean orderingOpen, String notice) {
 
     enum Problem {
         UNAVAILABLE,
