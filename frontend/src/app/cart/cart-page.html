@@ -1,0 +1,80 @@
+<h1>Your cart</h1>
+@if (isEmpty()) {
+  <p>Your cart is empty.</p>
+  <p><a class="button button-primary" routerLink="/">See all clothes</a></p>
+} @else if (state().failed) {
+  <p class="error" role="alert">
+    We couldn't load your cart. Your items are safe. Please try again in a few minutes.
+  </p>
+} @else if (state().quote; as quote) {
+  <div class="layout">
+    <ul class="lines">
+      @for (line of quote.lines; track line.variantId) {
+        <li>
+          @if (line.imageUrl) {
+            <img [src]="line.imageUrl" alt="" />
+          } @else {
+            <div class="no-photo"></div>
+          }
+          <div class="what">
+            @if (line.name) {
+              <a [routerLink]="['/products', line.slug]">{{ line.name }}</a>
+              <span>{{ line.colour }}, {{ line.size! | size }}</span>
+              <span>{{ line.unitPricePaise | rupees }}</span>
+            } @else {
+              <span>This item</span>
+            }
+            @switch (line.problem) {
+              @case ('UNAVAILABLE') {
+                <span class="error">No longer available. Please remove it.</span>
+              }
+              @case ('SOLD_OUT') {
+                <span class="error">Sold out. Please remove it.</span>
+              }
+              @case ('NOT_ENOUGH') {
+                <span class="error">Only {{ line.maxQuantity }} left. Please choose fewer.</span>
+              }
+            }
+          </div>
+          <div class="change">
+            @if (line.maxQuantity > 0) {
+              <select
+                #quantity
+                [attr.aria-label]="'Quantity of ' + line.name"
+                (change)="change(line, quantity.value)"
+              >
+                @for (choice of choices(line); track choice) {
+                  <option [value]="choice" [selected]="choice === line.quantity">
+                    {{ choice }}
+                  </option>
+                }
+              </select>
+            }
+            <button
+              type="button"
+              [attr.aria-label]="'Remove ' + (line.name ?? 'unavailable item')"
+              (click)="cart.remove(line.variantId)"
+            >
+              Remove
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+    <section class="summary" aria-label="Summary">
+      <p><span>Delivery</span> <span>Free</span></p>
+      <p class="total">
+        <span>Total</span> <strong>{{ quote.totalPaise | rupees }}</strong>
+      </p>
+      @if (!quote.orderingOpen) {
+        <p>Ordering isn't open yet. Your cart will be here when it is.</p>
+      } @else if (quote.ready) {
+        <a class="button button-primary" routerLink="/checkout">Check out</a>
+      } @else {
+        <p class="error">Fix the items marked in red to continue.</p>
+      }
+    </section>
+  </div>
+} @else {
+  <p>Loading your cart…</p>
+}

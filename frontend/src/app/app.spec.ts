@@ -70,6 +70,12 @@ describe('App', () => {
     ['/products/linen-shirt-1', null, '/products/linen-shirt-1'],
     ['/admin/products/new', customer, '/'],
     ['/admin/products/new', admin, '/admin/products/new'],
+    ['/admin/orders', customer, '/'],
+    ['/admin/orders', admin, '/admin/orders'],
+    ['/cart', null, '/cart'],
+    ['/checkout', null, '/login?next=%2Fcheckout'],
+    ['/orders', customer, '/orders'],
+    ['/orders/CS-7K3M9QXB', null, '/login?next=%2Forders%2FCS-7K3M9QXB'],
   ])('opening %s as %o ends at %s', async (url, signedIn, expected) => {
     user.set(signedIn);
     await RouterTestingHarness.create(url);

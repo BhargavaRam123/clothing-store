@@ -39,4 +39,6 @@ MSYS_NO_PATHCONV=1 docker compose --profile app run --rm -v "$(pwd -W 2>/dev/nul
 - Frontend: `npm run format:check`, `npm run lint`, `npm test`, `npm run build`. Fix formatting with `npm run format`.
 - Browser: `npm run e2e` from `frontend`, in Git Bash. It uses a separate, temporary database, but stop your local copy first because the ports are the same. Run `npx playwright install chromium` once beforehand.
 
+- Mutation testing: `./mvnw test-compile -Pmutation` from `backend` breaks the order code on purpose and checks that a test notices. It takes a few minutes, so GitHub runs it weekly instead of on every change.
+
 CI runs the same commands on every pull request. Design notes are in [docs](docs/).

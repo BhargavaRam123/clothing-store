@@ -22,25 +22,45 @@
           <button
             type="button"
             [attr.aria-pressed]="option === colour()"
-            (click)="colour.set(option)"
+            (click)="chooseColour(product, option)"
           >
             {{ option }}
           </button>
         }
       </div>
 
-      <h2>Sizes</h2>
-      <ul class="choices">
+      <h2 id="size">Size</h2>
+      <div class="choices" role="group" aria-labelledby="size">
         @for (variant of sizes(); track variant.id) {
-          <li [class.sold-out]="!variant.inStock">
-            {{ variant.size === 'FREE' ? 'One size' : variant.size }}
+          <button
+            type="button"
+            [class.sold-out]="!variant.inStock"
+            [disabled]="!variant.inStock"
+            [attr.aria-pressed]="variant.id === variantId()"
+            (click)="chooseSize(variant.id)"
+          >
+            {{ variant.size | size }}
             @if (!variant.inStock) {
               <span class="visually-hidden">(sold out)</span>
             }
-          </li>
+          </button>
         }
-      </ul>
-      <p class="soon">You can't order online yet. We're working on it.</p>
+      </div>
+
+      <button type="button" class="button-primary add" (click)="addToCart()">Add to cart</button>
+      <p class="message" role="status">
+        @switch (message()) {
+          @case ('added') {
+            Added to your cart. <a routerLink="/cart">See your cart</a>
+          }
+          @case ('full') {
+            Your cart can't hold any more of this. <a routerLink="/cart">See your cart</a>
+          }
+          @case ('choose') {
+            <span class="error">Choose a size first.</span>
+          }
+        }
+      </p>
     </div>
   </article>
 } @else if (state()?.error; as error) {

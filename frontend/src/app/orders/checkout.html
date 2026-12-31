@@ -1,0 +1,94 @@
+<h1>Check out</h1>
+@if (quote(); as quote) {
+  <div class="layout">
+    <form [formGroup]="form" (ngSubmit)="submit(quote)" novalidate>
+      <h2>Where should we deliver?</h2>
+
+      <label for="recipient">Full name</label>
+      <input id="recipient" formControlName="recipient" autocomplete="name" />
+      @if (invalid('recipient')) {
+        <p class="error">Enter the name of the person receiving it.</p>
+      }
+
+      <label for="phone">Mobile number</label>
+      <input
+        id="phone"
+        type="tel"
+        inputmode="numeric"
+        formControlName="phone"
+        autocomplete="tel-national"
+      />
+      @if (invalid('phone')) {
+        <p class="error">Enter a 10-digit Indian mobile number, without +91.</p>
+      }
+
+      <label for="line1">House and street</label>
+      <input id="line1" formControlName="line1" autocomplete="address-line1" />
+      @if (invalid('line1')) {
+        <p class="error">Enter the house number and street.</p>
+      }
+
+      <label for="line2">Area or landmark (optional)</label>
+      <input id="line2" formControlName="line2" autocomplete="address-line2" />
+      @if (invalid('line2')) {
+        <p class="error">Use at most 200 characters.</p>
+      }
+
+      <label for="city">City</label>
+      <input id="city" formControlName="city" autocomplete="address-level2" />
+      @if (invalid('city')) {
+        <p class="error">Enter the city or town.</p>
+      }
+
+      <label for="state">State</label>
+      <select id="state" formControlName="state" autocomplete="address-level1">
+        <option value="" disabled>Choose a state</option>
+        @for (state of states; track state) {
+          <option [value]="state">{{ state }}</option>
+        }
+      </select>
+      @if (invalid('state')) {
+        <p class="error">Choose a state.</p>
+      }
+
+      <label for="pincode">PIN code</label>
+      <input
+        id="pincode"
+        inputmode="numeric"
+        formControlName="pincode"
+        autocomplete="postal-code"
+      />
+      @if (invalid('pincode')) {
+        <p class="error">Enter a 6-digit PIN code.</p>
+      }
+
+      <p class="error" role="alert">{{ error() }}</p>
+      <button type="submit" [disabled]="busy()">Place order</button>
+    </form>
+
+    <section class="summary" aria-label="Your order">
+      <h2>Your order</h2>
+      <ul>
+        @for (line of quote.lines; track line.variantId) {
+          <li>
+            <span>
+              {{ line.quantity }} × {{ line.name }}<br />
+              <small>{{ line.colour }}, {{ line.size! | size }}</small>
+            </span>
+            <span>{{ line.unitPricePaise * line.quantity | rupees }}</span>
+          </li>
+        }
+        <li><span>Delivery</span> <span>Free</span></li>
+        <li class="total">
+          <span>Total</span> <strong>{{ quote.totalPaise | rupees }}</strong>
+        </li>
+      </ul>
+      <a routerLink="/cart">Change your cart</a>
+    </section>
+  </div>
+} @else if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+  <p><a routerLink="/cart">Back to your cart</a></p>
+} @else {
+  <p>Loading…</p>
+}

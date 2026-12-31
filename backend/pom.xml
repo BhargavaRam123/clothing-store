@@ -22,6 +22,8 @@
 		<thumbnailator.version>0.4.21</thumbnailator.version>
 		<spotless.version>3.12.0</spotless.version>
 		<palantir-java-format.version>2.103.0</palantir-java-format.version>
+		<pitest.version>1.31.1</pitest.version>
+		<pitest-junit5.version>1.2.3</pitest-junit5.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<coverage.minimum>0.80</coverage.minimum>
 	</properties>
@@ -257,4 +259,53 @@
 			</plugin>
 		</plugins>
 	</build>
+	<profiles>
+		<!-- Breaks the order code on purpose and checks that a test notices: ./mvnw test-compile -Pmutation -->
+		<profile>
+			<id>mutation</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.pitest</groupId>
+						<artifactId>pitest-maven</artifactId>
+						<version>${pitest.version}</version>
+						<dependencies>
+							<dependency>
+								<groupId>org.pitest</groupId>
+								<artifactId>pitest-junit5-plugin</artifactId>
+								<version>${pitest-junit5.version}</version>
+							</dependency>
+						</dependencies>
+						<configuration>
+							<targetClasses>
+								<param>com.clothingstore.orders.*</param>
+								<param>com.clothingstore.catalogue.StockRepository</param>
+							</targetClasses>
+							<targetTests>
+								<param>com.clothingstore.orders.*</param>
+								<param>com.clothingstore.catalogue.CatalogueIT</param>
+							</targetTests>
+							<threads>3</threads>
+							<timeoutConstant>30000</timeoutConstant>
+							<mutationThreshold>80</mutationThreshold>
+							<outputFormats>
+								<param>HTML</param>
+								<param>CSV</param>
+							</outputFormats>
+							<timestampedReports>false</timestampedReports>
+						</configuration>
+						<executions>
+							<execution>
+								<id>mutation-test</id>
+								<phase>test-compile</phase>
+								<goals>
+									<goal>mutationCoverage</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 </project>

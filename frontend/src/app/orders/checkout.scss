@@ -1,0 +1,48 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: 3rem;
+  align-items: start;
+}
+
+form {
+  max-width: 32rem;
+}
+
+.summary {
+  padding: 1.5rem;
+  background: var(--mist);
+  border-radius: var(--radius);
+
+  ul {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+  }
+
+  small {
+    color: var(--muted);
+  }
+}
+
+.total {
+  border-top: 1px solid var(--line);
+  font-size: 1.25rem;
+}
+
+@media (width < 48rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary {
+    order: -1;
+  }
+}
