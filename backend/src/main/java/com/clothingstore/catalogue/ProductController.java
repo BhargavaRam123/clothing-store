@@ -78,7 +78,7 @@ class ProductController {
                 images.findByProductIdOrderByPositionAscIdAsc(product.getId()).stream()
                         .map(image -> new ImageView(ImageController.url(image.getFileId()), image.getAltText()))
                         .toList(),
-                variants.findByProductIdOrderByColourAscSizeAsc(product.getId()).stream()
+                variants.findSorted(product.getId()).stream()
                         .map(variant -> new VariantView(
                                 variant.getId(), variant.getSize(), variant.getColour(), variant.getStock() > 0))
                         .toList());

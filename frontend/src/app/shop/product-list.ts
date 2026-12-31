@@ -1,5 +1,4 @@
-import { KeyValuePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
@@ -7,12 +6,16 @@ import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { RupeesPipe } from '../core/rupees.pipe';
 import {
   CATEGORIES,
+  Category,
   FILTER_NAMES,
+  Filters,
   Page,
   ProductCard,
   ProductQuery,
   ShopService,
 } from './shop.service';
+
+const NO_FILTERS: Filters = { categories: [], sizes: [], colours: [] };
 
 interface State {
   loading?: boolean;
@@ -23,7 +26,7 @@ interface State {
 /** The filters live in the web address, so a search can be shared and the Back button works. */
 @Component({
   selector: 'app-product-list',
-  imports: [KeyValuePipe, ReactiveFormsModule, RouterLink, RupeesPipe],
+  imports: [ReactiveFormsModule, RouterLink, RupeesPipe],
   templateUrl: './product-list.html',
   styleUrl: './product-list.scss',
 })
@@ -39,10 +42,21 @@ export class ProductList {
     size: '',
     colour: '',
   });
+  protected readonly placeholders = [1, 2, 3, 4, 5, 6, 7, 8];
   protected readonly filters = toSignal(
-    this.shop.filters().pipe(catchError(() => of({ sizes: [], colours: [] }))),
-    { initialValue: { sizes: [], colours: [] } },
+    this.shop.filters().pipe(catchError(() => of(NO_FILTERS))),
+    {
+      initialValue: NO_FILTERS,
+    },
   );
+  protected readonly query = toSignal(this.route.queryParamMap.pipe(map(toQuery)), {
+    initialValue: {} as ProductQuery,
+  });
+  protected readonly isFront = computed(() => Object.keys(this.query()).length === 0);
+  protected readonly heading = computed(() => {
+    const { category } = this.query();
+    return category && category in CATEGORIES ? CATEGORIES[category as Category] : 'All clothes';
+  });
   protected readonly state = toSignal(
     this.route.queryParamMap.pipe(
       switchMap((params) =>

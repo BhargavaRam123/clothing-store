@@ -5,7 +5,7 @@
       @if (auth.isAdmin()) {
         <a routerLink="/admin">Admin</a>
       }
-      <span>Hi, {{ user.fullName }}</span>
+      <span class="greeting">Hi, {{ user.fullName }}</span>
       <button type="button" (click)="logout()">Log out</button>
     } @else {
       <a routerLink="/login">Log in</a>
@@ -16,3 +16,6 @@
 <main>
   <router-outlet />
 </main>
+<footer>
+  <p>This is a demonstration shop with made-up products. Nothing here is for sale yet.</p>
+</footer>

@@ -18,8 +18,8 @@ class SiteConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // Angular puts a fingerprint in these names, so a changed file always has a new name.
-        registry.addResourceHandler("/*.js", "/*.css")
-                .addResourceLocations(FILES)
+        registry.addResourceHandler("/*.js", "/*.css", "/media/**")
+                .addResourceLocations(FILES, FILES + "media/")
                 .setCacheControl(
                         CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
         registry.addResourceHandler("/**")

@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { RupeesPipe } from '../core/rupees.pipe';
-import { Product, ShopService } from './shop.service';
+import { CATEGORIES, Product, ShopService } from './shop.service';
 
 interface State {
   product?: Product;
@@ -19,14 +20,19 @@ interface State {
 })
 export class ProductPage {
   private readonly shop = inject(ShopService);
+  private readonly title = inject(Title);
 
+  protected readonly categories = CATEGORIES;
   protected readonly colour = signal('');
   protected readonly state = toSignal(
     inject(ActivatedRoute).paramMap.pipe(
       // Errors are handled per product, so the page keeps working for the next one.
       switchMap((params) =>
         this.shop.product(params.get('slug')!).pipe(
-          tap((product) => this.colour.set(product.variants[0]?.colour ?? '')),
+          tap((product) => {
+            this.colour.set(product.variants[0]?.colour ?? '');
+            this.title.setTitle(`${product.name} - Clothing Store`);
+          }),
           map((product): State => ({ product })),
           catchError((error: unknown) => of<State>({ error: loadError(error) })),
         ),

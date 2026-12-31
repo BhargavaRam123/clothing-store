@@ -31,11 +31,10 @@ class SiteIT {
         assertThat(mvc.get().uri("/")).hasStatusOk().hasForwardedUrl("index.html");
     }
 
-    @Test
-    void fingerprintedFilesAreCachedForAYear() {
-        assertThat(mvc.get().uri("/main-TEST1234.js"))
-                .hasStatusOk()
-                .hasHeader("Cache-Control", "max-age=31536000, public, immutable");
+    @ParameterizedTest
+    @ValueSource(strings = {"/main-TEST1234.js", "/media/font-TEST1234.woff2"})
+    void fingerprintedFilesAreCachedForAYear(String path) {
+        assertThat(mvc.get().uri(path)).hasStatusOk().hasHeader("Cache-Control", "max-age=31536000, public, immutable");
     }
 
     @ParameterizedTest

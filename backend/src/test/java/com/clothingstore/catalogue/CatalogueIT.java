@@ -58,8 +58,8 @@ class CatalogueIT {
         var page = mvc.get().uri(SHOP + "/" + slug).exchange();
         assertThat(page).hasStatusOk();
         assertThat(this.<Integer>read(page, "$.pricePaise")).isEqualTo(149_900);
-        assertThat(this.<List<String>>read(page, "$.variants[*].size")).containsExactly("L", "M");
-        assertThat(this.<List<Boolean>>read(page, "$.variants[*].inStock")).containsExactly(false, true);
+        assertThat(this.<List<String>>read(page, "$.variants[*].size")).containsExactly("M", "L");
+        assertThat(this.<List<Boolean>>read(page, "$.variants[*].inStock")).containsExactly(true, false);
         assertThat(page).bodyText().doesNotContain("\"stock\"", "\"version\"");
 
         assertThat(setStatus(id, "ARCHIVED")).hasStatusOk();
@@ -92,7 +92,8 @@ class CatalogueIT {
         assertThat(names("?q=nothing")).isEmpty();
 
         var filters = mvc.get().uri(SHOP + "/filters").exchange();
-        assertThat(this.<List<String>>read(filters, "$.sizes")).containsExactly("L", "M");
+        assertThat(this.<List<String>>read(filters, "$.categories")).containsExactly("SHIRTS", "JACKETS");
+        assertThat(this.<List<String>>read(filters, "$.sizes")).containsExactly("M", "L");
         assertThat(this.<List<String>>read(filters, "$.colours")).containsExactly("Blue");
     }
 

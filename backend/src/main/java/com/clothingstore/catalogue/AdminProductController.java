@@ -146,7 +146,7 @@ class AdminProductController {
                 images.findByProductIdOrderByPositionAscIdAsc(id).stream()
                         .map(AdminProductController::view)
                         .toList(),
-                variants.findByProductIdOrderByColourAscSizeAsc(id).stream()
+                variants.findSorted(id).stream()
                         .map(AdminProductController::view)
                         .toList());
     }

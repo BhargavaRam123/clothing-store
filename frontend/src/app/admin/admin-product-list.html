@@ -1,34 +1,36 @@
 <h1>Products</h1>
-<p><a routerLink="/admin/products/new">Add a product</a></p>
+<p><a class="button button-primary" routerLink="/admin/products/new">Add a product</a></p>
 @if (state()?.result; as result) {
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Name</th>
-        <th scope="col">Category</th>
-        <th scope="col">Price</th>
-        <th scope="col">Stock</th>
-        <th scope="col">Status</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (product of result.items; track product.id) {
+  <div class="table-wrap">
+    <table>
+      <thead>
         <tr>
-          <td>
-            <a [routerLink]="['/admin/products', product.id]">{{ product.name }}</a>
-          </td>
-          <td>{{ categories[product.category] }}</td>
-          <td>{{ product.pricePaise | rupees }}</td>
-          <td>{{ product.stock }}</td>
-          <td>{{ product.status | titlecase }}</td>
+          <th scope="col">Name</th>
+          <th scope="col">Category</th>
+          <th scope="col">Price</th>
+          <th scope="col">Stock</th>
+          <th scope="col">Status</th>
         </tr>
-      } @empty {
-        <tr>
-          <td colspan="5">No products yet.</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (product of result.items; track product.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/admin/products', product.id]">{{ product.name }}</a>
+            </td>
+            <td>{{ categories[product.category] }}</td>
+            <td>{{ product.pricePaise | rupees }}</td>
+            <td>{{ product.stock }}</td>
+            <td>{{ product.status | titlecase }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">No products yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
   <nav aria-label="Pages">
     @if (result.page > 0) {
       <a [routerLink]="[]" [queryParams]="{ page: result.page - 1 }">Previous</a>

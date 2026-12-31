@@ -25,6 +25,14 @@ read -rs STORE_SETUP_ADMIN_PASSWORD && export STORE_SETUP_ADMIN_PASSWORD   # typ
 docker compose --profile app run --rm --build -e STORE_SETUP_ADMIN_EMAIL -e STORE_SETUP_ADMIN_PASSWORD backend
 ```
 
+## Add sample products
+
+`bash scripts/add-samples.sh` publishes the products in [samples](samples/) to the online shop. For your local copy, run this from Git Bash:
+
+```sh
+MSYS_NO_PATHCONV=1 docker compose --profile app run --rm -v "$(pwd -W 2>/dev/null || pwd)/samples:/samples:ro" -e STORE_SETUP_SAMPLES_FOLDER=/samples backend
+```
+
 ## Check it
 
 - Backend: `./mvnw verify` (format, unit tests, Postgres tests, 80% coverage). Fix formatting with `./mvnw spotless:apply`.
